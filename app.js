@@ -2,7 +2,7 @@ import { CONFIG } from './config.js';
 import { moeda, siteCurto, condicoes } from './comum.js';
 
 // Troque quando substituir imagens ou vídeos em assets/, para o navegador buscar a versão nova.
-const VERSAO_ARQUIVOS = '20261208c';
+const VERSAO_ARQUIVOS = '20261208d';
 const emCentavos = (reais) => Math.round(Number(reais) * 100);
 const LOCAL = ['localhost', '127.0.0.1', '[::1]', ''].includes(location.hostname);
 // Chave nova para ignorar escolhas automáticas da versão anterior.
@@ -102,11 +102,19 @@ function cartao(m) {
   const textoAlternativo = () => `${face === 'frente' ? 'Frente' : 'Verso'} do crachá ${m.nome}${variante ? ` — ${variante.nome}` : ''}`;
   const previa = el('div', { class: 'modelo__previa' });
   const foto = el('img', { src: urlPrevia(), alt: textoAlternativo(), loading: 'lazy', decoding: 'async', width: 380, height: 602 });
+  const arte = el('div', { class: 'modelo__arte' }, foto);
+  // As quatro frentes Hermes usam a mesma área de foto: reaproveita o retrato da prévia Normal.
+  const retratoHermes = m.imagem === 'hermes-pardini'
+    ? el('span', { class: 'modelo__retrato-hermes', 'aria-hidden': 'true', hidden: true },
+      el('img', { src: arquivo('assets/modelos/hermes-pardini-frente.webp'), alt: '', loading: 'lazy', decoding: 'async' }))
+    : null;
+  if (retratoHermes) arte.append(retratoHermes);
   const atualizarPrevia = () => {
     delete foto.dataset.tentativa;
     previa.classList.remove('is-sem-imagem');
     foto.src = urlPrevia();
     foto.alt = textoAlternativo();
+    if (retratoHermes) retratoHermes.hidden = face !== 'frente' || variante === m.variantes[0];
   };
   foto.addEventListener('load', () => { previa.classList.remove('is-sem-imagem'); delete foto.dataset.tentativa; });
   foto.addEventListener('error', () => {
@@ -126,7 +134,7 @@ function cartao(m) {
     return botao;
   };
   faces.append(botaoFace('frente', 'Frente'), botaoFace('verso', 'Verso'));
-  previa.append(foto, faces);
+  previa.append(arte, faces);
 
   const versoes = m.variantes ? el('div', { class: 'modelo__versoes' },
     el('span', { class: 'modelo__versoes-titulo' }, 'Versão'),
