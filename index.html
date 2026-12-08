@@ -4,78 +4,74 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="Proposta comercial do Credencial Studio: aplicativo e modelos de crachá adicionais.">
-<meta name="theme-color" content="#0F172A">
-<title>Proposta comercial · Credencial Studio</title>
+<meta name="description" content="Proposta comercial da DP Systems para o Credencial Studio: proposta inicial, valores e modelos de crachá.">
+<meta name="theme-color" content="#060A12">
+<title>Proposta comercial · Credencial Studio · DP Systems</title>
 <link rel="icon" href="assets/icone.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="styles.css">
 <script type="module" src="app.js"></script>
 </head>
 <body>
 <header class="topo">
-  <a class="topo__marca" href="#inicio">
-    <img src="assets/icone.png" alt="" width="36" height="36">
+  <a class="topo__marca" href="#inicio" aria-label="Início da proposta">
+    <span class="logo-dp" aria-hidden="true">DP</span>
     <span><strong>Credencial Studio</strong><span>Proposta comercial</span></span>
   </a>
-  <nav class="topo__acoes" aria-label="Atalhos">
-    <a class="topo__link" href="admin.html">Entrar</a>
-    <a class="topo__empresa" data-link="site" target="_blank" rel="noopener"><span data-texto="empresa"></span></a>
+  <nav class="topo__nav" aria-label="Seções">
+    <a href="#inicio">Proposta</a>
+    <a href="#aplicativo">Aplicativo</a>
+    <a href="#modelos">Modelos</a>
+    <a href="#empresa">Empresa</a>
   </nav>
+  <a class="topo__entrar" href="admin.html">Entrar</a>
 </header>
 
 <main>
-  <section class="hero" id="inicio">
+  <section class="hero" id="inicio" aria-labelledby="hero-titulo">
     <div class="hero__texto">
-      <p class="sobretitulo">Proposta comercial · versão <span data-texto="versaoApp"></span></p>
-      <h1>Proposta do Credencial Studio</h1>
-      <p class="lead">Aplicativo para Windows que cadastra os colaboradores, mostra a frente e o verso de cada crachá e imprime na Zebra ZC300. A versão inicial, com o modelo Hermes Pardini, já foi disponibilizada.</p>
-      <p>Esta proposta formaliza o uso da solução e inclui os modelos de crachá que vocês escolherem nesta página.</p>
-      <ul class="hero__precos">
-        <li><span>Aplicativo</span><strong data-valor="aplicativo"></strong><small>cobrança única</small></li>
-        <li><span>Modelo adicional</span><strong data-valor="arteElegivel"></strong><small>por modelo</small></li>
+      <p class="sobretitulo">Proposta comercial · <span data-texto="empresa"></span></p>
+      <h1 id="hero-titulo">Proposta inicial</h1>
+      <p class="lead">A versão inicial do Credencial Studio, com o modelo Hermes Pardini, já foi disponibilizada. Esta proposta formaliza o uso e inclui os quatro modelos do pedido inicial. Vocês podem ajustar a escolha antes de enviar.</p>
+      <h2 class="hero__subtitulo">Como os valores funcionam</h2>
+      <ul class="regras">
+        <li><span class="regras__rotulo">Aplicativo</span><strong data-valor="aplicativo"></strong><span>cobrança única</span></li>
+        <li><span class="regras__rotulo">Modelo adicional</span><strong data-valor="arteElegivel"></strong><span>por modelo com escopo e base visual definidos</span></li>
+        <li class="regras--analise"><span class="regras__rotulo">Sob análise</span><strong>Fora do total</strong><span>modelos com layout novo ou requisitos a definir dependem de orçamento complementar</span></li>
+        <li class="regras--depois"><span class="regras__rotulo">Depois desta etapa</span><strong>Nova proposta</strong><span>para novas artes, mudanças e horas técnicas</span></li>
       </ul>
       <div class="acoes">
-        <a class="botao botao--primario" href="#modelos">Escolher modelos</a>
-        <a class="botao" href="#incluido">O que está incluído</a>
+        <a class="botao botao--primario" href="#modelos">Revisar modelos e enviar</a>
+        <a class="botao" href="#aplicativo">Conhecer o aplicativo</a>
       </div>
     </div>
-    <figure class="vitrine">
-      <div class="vitrine__abas" role="tablist" aria-label="Telas do aplicativo">
-        <button type="button" role="tab" aria-selected="true" data-tela="tela-cadastros" data-alt="Tela de cadastros com a prévia do crachá">Cadastros</button>
-        <button type="button" role="tab" aria-selected="false" data-tela="tela-lote" data-alt="Tela de cadastro em lote">Cadastro em lote</button>
-        <button type="button" role="tab" aria-selected="false" data-tela="tela-conferencia" data-alt="Conferência da frente e do verso antes de imprimir">Conferência</button>
-      </div>
-      <div class="vitrine__quadro">
-        <img id="vitrine-img" src="assets/telas/tela-cadastros.webp?v=20261208" alt="Tela de cadastros com a prévia do crachá" width="1400" height="736">
-      </div>
-      <figcaption>Credencial Studio <span data-texto="versaoApp"></span> · pessoas e fotos fictícias</figcaption>
-    </figure>
+
+    <aside class="cartao-proposta" aria-labelledby="cartao-proposta-titulo">
+      <p class="rotulo-mono">Pedido inicial</p>
+      <h2 id="cartao-proposta-titulo">Resumo da proposta inicial</h2>
+      <ul class="cartao-proposta__itens" id="proposta-inicial"></ul>
+      <div class="cartao-proposta__total"><span>Total</span><strong id="proposta-inicial-total"></strong></div>
+      <p class="cartao-proposta__nota" data-texto="retorno"></p>
+    </aside>
   </section>
 
-  <section class="secao" id="incluido">
+  <section class="secao app" id="aplicativo" aria-labelledby="app-titulo">
     <div class="secao__topo">
-      <h2>O que está incluído no aplicativo</h2>
-      <p class="secao__lead"><strong data-valor="aplicativo"></strong>, cobrança única, pelo uso do Credencial Studio <span data-texto="versaoApp"></span> com o modelo Hermes Pardini.</p>
+      <h2 id="app-titulo">O aplicativo</h2>
+      <p>Credencial Studio <span data-texto="versaoApp"></span>, gravado com uma base de demonstração e pessoas fictícias.</p>
     </div>
-    <div class="recursos">
-      <article><h3>Cadastro individual</h3><p>Nome, função, crachá, admissão, foto e modelo de cada pessoa. Busca por nome, crachá ou função.</p></article>
-      <article><h3>Cadastro em lote</h3><p>Cole as linhas do Excel na tabela; cada linha é conferida antes de salvar.</p></article>
-      <article><h3>Fotos</h3><p>A foto salva em C:\FOTOS com o número do crachá é vinculada sozinha, com ajuste de tamanho.</p></article>
-      <article><h3>Prévia dos crachás</h3><p>Frente e verso na tela, com o mesmo desenho usado na impressão.</p></article>
-      <article><h3>Impressão</h3><p>Conferência cartão a cartão e envio frente e verso para a Zebra ZC300, com cópias por pessoa.</p></article>
-      <article><h3>Configuração</h3><p>Impressora, faces do cartão, giro do verso, ajuste de posição e preferências do driver.</p></article>
-      <article><h3>Backup e dados</h3><p>Backup e restauração, importação do Access e de CSV, exportação em CSV e pasta compartilhada na rede.</p></article>
-      <article><h3>Modelo Hermes Pardini</h3><p>Incluído e já disponibilizado, com as faixas Aprendiz, Terceiro e Visitante.</p></article>
-    </div>
-  </section>
-
-  <section class="secao" id="precos">
-    <h2>Como os valores funcionam</h2>
-    <div class="regras">
-      <article><h3>Aplicativo</h3><p><strong data-valor="aplicativo"></strong>, cobrança única.</p></article>
-      <article><h3>Modelo adicional</h3><p><strong data-valor="arteElegivel"></strong> por modelo, valor desta fase, para artes com escopo e base visual já definidos.</p></article>
-      <article><h3>Sob análise</h3><p>Modelos que precisam de layout novo ou têm requisitos a definir. Podem ser marcados, mas ficam fora do total e dependem de orçamento complementar.</p></article>
-      <article><h3>Depois desta etapa</h3><p>Novas artes, mudanças e horas técnicas terão valores definidos em nova proposta.</p></article>
+    <div class="tour">
+      <figure class="tour__tela">
+        <video id="tour-video" muted playsinline preload="metadata" aria-describedby="tour-legenda"></video>
+        <figcaption class="tour__legenda" id="tour-legenda"></figcaption>
+        <button type="button" class="tour__pausa" id="tour-pausa" aria-label="Pausar o vídeo">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="icone-pausa" d="M8 5h3v14H8zM13 5h3v14h-3z"/><path class="icone-play" d="M8 5l11 7-11 7z"/></svg>
+        </button>
+        <div class="tour__progresso" aria-hidden="true"><span id="tour-barra"></span></div>
+      </figure>
+      <ul class="tour__lista" id="tour-lista"></ul>
     </div>
   </section>
 
@@ -102,7 +98,7 @@
 
     <aside class="resumo" id="resumo" aria-labelledby="resumo-titulo">
       <div class="resumo__caixa">
-        <h2 id="resumo-titulo">Resumo da proposta</h2>
+        <h2 id="resumo-titulo">Sua proposta</h2>
         <p class="resumo__contagem" id="contagem" aria-live="polite"></p>
         <ul class="resumo__itens" id="itens"></ul>
         <dl class="resumo__valores" id="valores"></dl>
@@ -110,14 +106,11 @@
         <form id="formulario" class="resumo__form" novalidate>
           <p class="resumo__form-titulo">Seu usuário <span>(o mesmo do Teams)</span></p>
           <div class="campos">
-            <label>Usuário<input name="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="60" placeholder="pedro.assis"></label>
-            <label>Domínio<input name="dominio" list="dominios" autocapitalize="none" spellcheck="false" required maxlength="60" placeholder="grupofleury"></label>
+            <label>Usuário<input name="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="60"></label>
+            <label>Domínio<input name="dominio" list="dominios" autocapitalize="none" spellcheck="false" required maxlength="60"></label>
             <datalist id="dominios"></datalist>
           </div>
-          <div class="resumo__botoes">
-            <button type="submit" class="botao botao--primario" data-acao="pdf">Gerar PDF</button>
-            <button type="button" class="botao" data-acao="copiar">Copiar resumo</button>
-          </div>
+          <button type="submit" class="botao botao--primario resumo__enviar">Enviar proposta</button>
           <p class="mensagem" id="mensagem" role="status" aria-live="polite"></p>
           <p class="privacidade">Guardamos só o usuário, o domínio e os modelos escolhidos. Não é contrato, cobrança nem aceite.</p>
         </form>
@@ -140,16 +133,39 @@
     </div>
     <p class="tres-colunas__nota">Antes do uso em lote, recomendamos conferir cada modelo com um cartão de teste na impressora de vocês.</p>
   </section>
+
+  <section class="empresa" id="empresa" aria-labelledby="empresa-titulo">
+    <div class="empresa__info">
+      <div class="empresa__marca">
+        <span class="empresa__logo" aria-hidden="true">DP</span>
+        <div>
+          <h2 id="empresa-titulo" data-texto="nomeFantasia"></h2>
+          <p class="empresa__slogan" data-texto="slogan"></p>
+        </div>
+      </div>
+      <p class="empresa__descricao" data-texto="descricao"></p>
+      <dl class="empresa__status">
+        <div><dt>Status</dt><dd class="empresa__ativa" data-texto="situacao"></dd></div>
+        <div><dt>Fundação</dt><dd data-texto="fundacao"></dd></div>
+      </dl>
+    </div>
+    <div class="empresa__dados">
+      <h3>Dados corporativos</h3>
+      <dl id="empresa-dados"></dl>
+      <p class="empresa__adm-titulo">Administração</p>
+      <ul class="empresa__adm" id="empresa-adm"></ul>
+    </div>
+  </section>
 </main>
 
 <footer class="rodape">
-  <p><strong data-texto="empresa"></strong> · <a data-link="site" target="_blank" rel="noopener"><span data-texto="site"></span></a> <span id="rodape-legal"></span></p>
-  <p>Proposta para análise e confirmação da <span data-texto="empresa"></span>. Não é contrato, cobrança nem aceite. Telas e crachás com pessoas e fotos fictícias.<span id="aviso-analytics"> A página conta acessos com o Google Analytics.</span></p>
+  <p><strong data-texto="empresa"></strong> · <span id="rodape-legal"></span> · <a data-link="site" target="_blank" rel="noopener"><span data-texto="site"></span></a></p>
+  <p>Proposta para análise e confirmação da <span data-texto="empresa"></span>. Não é contrato, cobrança nem aceite. Telas, vídeos e crachás com pessoas e fotos fictícias.<span id="aviso-analytics"> A página conta acessos com o Google Analytics.</span></p>
 </footer>
 
 <div class="barra" id="barra" aria-hidden="true">
   <span id="barra-texto"></span>
-  <a class="botao botao--primario" href="#resumo" tabindex="-1">Revisar</a>
+  <a class="botao botao--primario" href="#resumo" tabindex="-1">Enviar</a>
 </div>
 </body>
 </html>

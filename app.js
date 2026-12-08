@@ -1,9 +1,8 @@
 import { CONFIG } from './config.js';
-import { moeda, espacos, siteCurto, condicoes } from './comum.js';
-import { gerarPdf } from './pdf.js';
+import { moeda, siteCurto, condicoes } from './comum.js';
 
-// Troque quando substituir imagens em assets/, para o navegador buscar a versão nova.
-const VERSAO_IMAGENS = '20261208';
+// Troque quando substituir imagens ou vídeos em assets/, para o navegador buscar a versão nova.
+const VERSAO_ARQUIVOS = '20261208b';
 const emCentavos = (reais) => Math.round(Number(reais) * 100);
 const LOCAL = ['localhost', '127.0.0.1', '[::1]', ''].includes(location.hostname);
 const CHAVE_SELECAO = 'proposta-credencial-studio:selecao';
@@ -42,27 +41,44 @@ function el(tag, atributos = {}, ...filhos) {
   for (const filho of filhos.flat()) if (filho !== null && filho !== undefined && filho !== false) no.append(filho);
   return no;
 }
+function svg(conteudo) {
+  const no = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  no.setAttribute('viewBox', '0 0 24 24');
+  no.setAttribute('aria-hidden', 'true');
+  no.innerHTML = conteudo;
+  return no;
+}
 const $ = (sel) => document.querySelector(sel);
 const semAcento = (t) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-const imagemUrl = (m, face) => `assets/modelos/${m.imagem}-${face}.webp?v=${VERSAO_IMAGENS}`;
-const telaUrl = (nome) => `assets/telas/${nome}.webp?v=${VERSAO_IMAGENS}`;
+const arquivo = (caminho) => `${caminho}?v=${VERSAO_ARQUIVOS}`;
+const imagemUrl = (m, face) => arquivo(`assets/modelos/${m.imagem}-${face}.webp`);
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
 // ---------------------------------------------------------------- textos vindos do config
 function preencherTextos() {
-  const textos = { versaoApp: CONFIG.versaoApp, empresa: CONFIG.empresa.nome, site: siteCurto() };
+  const e = CONFIG.empresa;
+  const textos = {
+    versaoApp: CONFIG.versaoApp, empresa: e.nome, site: siteCurto(), nomeFantasia: e.nomeFantasia || e.nome,
+    slogan: e.slogan, descricao: e.descricao, situacao: e.situacao, fundacao: e.fundacao, retorno: CONFIG.condicoes.retorno,
+  };
   document.querySelectorAll('[data-texto]').forEach((n) => { n.textContent = textos[n.dataset.texto] ?? ''; });
   document.querySelectorAll('[data-valor]').forEach((n) => { n.textContent = moeda(emCentavos(CONFIG.precos[n.dataset.valor])); });
-  document.querySelectorAll('[data-link="site"]').forEach((n) => {
-    if (CONFIG.empresa.site) n.href = CONFIG.empresa.site; else n.removeAttribute('href');
-  });
+  document.querySelectorAll('[data-link="site"]').forEach((n) => { if (e.site) n.href = e.site; else n.removeAttribute('href'); });
 
-  const legal = [CONFIG.empresa.razaoSocial, CONFIG.empresa.cnpj && `CNPJ ${CONFIG.empresa.cnpj}`].filter(Boolean).join(' · ');
-  $('#rodape-legal').textContent = legal ? `· ${legal}` : '';
+  $('#rodape-legal').textContent = [e.razaoSocial, e.cnpj && `CNPJ ${e.cnpj}`].filter(Boolean).join(' · ');
   $('#condicoes-lista').replaceChildren(...condicoes().flatMap(([rotulo, valor]) => [el('dt', {}, rotulo), el('dd', {}, valor)]));
   $('#condicoes').hidden = condicoes().length === 0;
   if (!(CONFIG.firebase.ativo && CONFIG.firebase.analytics)) $('#aviso-analytics').hidden = true;
 
+  // Empresa
+  const dados = [['Razão Social', e.razaoSocial], ['Nome Fantasia', e.nomeFantasia], ['CNPJ', e.cnpj], ['Localização', e.localizacao]]
+    .filter(([, valor]) => valor);
+  $('#empresa-dados').replaceChildren(...dados.flatMap(([rotulo, valor]) => [el('dt', {}, rotulo), el('dd', {}, valor)]));
+  const adm = e.administracao || [];
+  $('#empresa-adm').replaceChildren(...adm.map((nome) => el('li', {}, nome)));
+  $('.empresa__adm-titulo').hidden = adm.length === 0;
+
+  // Formulário
   const { exemploUsuario, dominios } = CONFIG.solicitante;
   $('#dominios').replaceChildren(...dominios.map((d) => el('option', { value: d })));
   const form = $('#formulario');
@@ -70,16 +86,89 @@ function preencherTextos() {
   form.elements.dominio.placeholder = dominios[0] || 'empresa';
 }
 
-// ---------------------------------------------------------------- telas do aplicativo (primeira tela)
-function iniciarVitrine() {
-  const img = $('#vitrine-img');
-  const abas = [...document.querySelectorAll('.vitrine__abas [role="tab"]')];
-  abas.forEach((aba) => aba.addEventListener('click', () => {
-    abas.forEach((a) => a.setAttribute('aria-selected', String(a === aba)));
-    img.src = telaUrl(aba.dataset.tela);
-    img.alt = aba.dataset.alt;
-  }));
-  addEventListener('load', () => abas.slice(1).forEach((a) => { new Image().src = telaUrl(a.dataset.tela); }));
+// Cartão da primeira tela: a proposta inicial (aplicativo + modelos do pedido inicial).
+function preencherPropostaInicial() {
+  const aplicativo = emCentavos(CONFIG.precos.aplicativo);
+  const iniciais = selecionaveis.filter((m) => m.marcado && m.status === 'elegivel');
+  const incluido = catalogo.find((m) => m.status === 'incluido');
+  const itens = [
+    el('li', {}, el('span', {}, 'Aplicativo Credencial Studio', el('small', {}, 'cobrança única')), el('strong', {}, moeda(aplicativo))),
+    incluido ? el('li', { class: 'incluido' }, el('span', {}, `Modelo ${incluido.nome}`, el('small', {}, 'já disponibilizado')), el('strong', {}, 'Incluído')) : null,
+    ...iniciais.map((m) => el('li', {}, el('span', {}, m.nome), el('strong', {}, moeda(precoCentavos(m))))),
+  ];
+  $('#proposta-inicial').replaceChildren(...itens.filter(Boolean));
+  $('#proposta-inicial-total').textContent = moeda(aplicativo + iniciais.reduce((soma, m) => soma + precoCentavos(m), 0));
+}
+
+// ---------------------------------------------------------------- o aplicativo: vídeos e recursos
+const ICONES = {
+  pessoa: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.6-4 4.6-6 8-6s6.4 2 8 6"/>',
+  foto: '<rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/>',
+  tabela: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>',
+  impressora: '<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
+  conferencia: '<rect x="3" y="4" width="8" height="12" rx="1.5"/><rect x="13" y="4" width="8" height="12" rx="1.5"/><path d="M8 20h8"/>',
+  ajustes: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+};
+
+function iniciarTour() {
+  const recursos = (CONFIG.aplicativo && CONFIG.aplicativo.recursos) || [];
+  const video = $('#tour-video');
+  const legenda = $('#tour-legenda');
+  const barra = $('#tour-barra');
+  const pausa = $('#tour-pausa');
+  if (!recursos.length || !video) return;
+  // Os vídeos tocam sem som e têm botão de pausa; começam quando a seção aparece na tela.
+  let atual = 0;
+  let pausadoPeloUsuario = false;
+  let visivel = false;
+
+  const itens = recursos.map((r, i) => {
+    const botao = el('button', { type: 'button', 'aria-expanded': 'false', 'aria-controls': `tour-resumo-${i}` },
+      el('span', { class: 'tour__icone' }, svg(ICONES[r.icone] || ICONES.pessoa)), r.titulo);
+    botao.addEventListener('click', () => { pausadoPeloUsuario = false; mostrar(i); });
+    return el('li', { class: 'tour__item' }, botao, el('p', { id: `tour-resumo-${i}` }, r.resumo));
+  });
+  $('#tour-lista').replaceChildren(...itens);
+
+  function atualizarBotao() {
+    const parado = video.paused;
+    pausa.classList.toggle('is-pausado', parado);
+    pausa.setAttribute('aria-label', parado ? 'Reproduzir o vídeo' : 'Pausar o vídeo');
+  }
+  function tocar() {
+    if (visivel && !pausadoPeloUsuario) video.play().catch(() => {});
+    else video.pause();
+    atualizarBotao();
+  }
+  function mostrar(i) {
+    atual = (i + recursos.length) % recursos.length;
+    itens.forEach((li, k) => {
+      li.classList.toggle('is-ativo', k === atual);
+      li.querySelector('button').setAttribute('aria-expanded', String(k === atual));
+    });
+    const r = recursos[atual];
+    video.poster = arquivo(`assets/videos/${r.video}.webp`);
+    video.src = arquivo(`assets/videos/${r.video}.mp4`);
+    video.setAttribute('aria-label', `Vídeo: ${r.titulo}`);
+    legenda.textContent = r.legenda;
+    barra.style.width = '0%';
+    tocar();
+  }
+
+  video.addEventListener('timeupdate', () => { if (video.duration) barra.style.width = `${(video.currentTime / video.duration) * 100}%`; });
+  video.addEventListener('ended', () => mostrar(atual + 1));
+  video.addEventListener('play', atualizarBotao);
+  video.addEventListener('pause', atualizarBotao);
+  pausa.addEventListener('click', () => {
+    pausadoPeloUsuario = !video.paused;
+    if (pausadoPeloUsuario) video.pause(); else { visivel = true; video.play().catch(() => {}); }
+  });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entrada]) => { visivel = entrada.isIntersecting; tocar(); }, { threshold: 0.35 }).observe($('.tour__tela'));
+  } else {
+    visivel = true;
+  }
+  mostrar(0);
 }
 
 // ---------------------------------------------------------------- catálogo
@@ -192,7 +281,7 @@ function renderResumo() {
   $('#itens').replaceChildren(...(itens.length ? itens : [el('li', { class: 'resumo__vazio' }, 'Marque os modelos no catálogo.')]));
 
   $('#valores').replaceChildren(
-    el('dt', {}, 'Aplicativo (cobrança única)'), el('dd', {}, moeda(c.aplicativo)),
+    el('dt', {}, 'Aplicativo'), el('dd', {}, moeda(c.aplicativo)),
     el('dt', {}, `Modelos com preço (${c.comPreco.length})`), el('dd', {}, moeda(c.artes)),
     el('dt', { class: 'total' }, 'Total'), el('dd', { class: 'total', id: 'total' }, moeda(c.total)));
 
@@ -216,7 +305,7 @@ function carregarSelecao() {
   ids.filter((id) => selecionaveis.some((m) => m.id === id)).forEach((id) => estado.selecionados.add(id));
 }
 
-// ---------------------------------------------------------------- proposta
+// ---------------------------------------------------------------- envio da proposta
 function lerSolicitante() {
   const form = $('#formulario');
   let usuario = semAcento(form.elements.usuario.value.trim());
@@ -268,43 +357,6 @@ export function montarProposta(cliente) {
   };
 }
 
-export function textoResumo(p) {
-  const site = siteCurto();
-  const linhas = [
-    `PROPOSTA COMERCIAL — CREDENCIAL STUDIO ${CONFIG.versaoApp}`,
-    `${CONFIG.empresa.nome}${site ? ` · ${site}` : ''}`,
-    `Código: ${p.codigo} · Data: ${p.data.toLocaleDateString('pt-BR')}`,
-    '',
-    `Solicitante: ${p.cliente.usuario}`,
-    `Domínio: ${p.cliente.dominio}`,
-    '',
-    `Aplicativo Credencial Studio (cobrança única): ${moeda(p.valores.aplicativo)}`,
-    'Modelo Hermes Pardini: incluído (já disponibilizado)',
-    '',
-    `Modelos adicionais selecionados (${p.valores.quantidade}):`,
-    ...(p.itens.length
-      ? p.itens.map((i) => `- ${i.nome}: ${i.situacao === 'elegivel' ? moeda(i.precoCentavos) : 'sob análise (orçamento complementar)'}`)
-      : ['- nenhum']),
-    '',
-    `Modelos com preço (${p.valores.comPreco}): ${moeda(p.valores.artes)}`,
-    `TOTAL: ${moeda(p.valores.total)}`,
-  ];
-  if (p.valores.sobAnalise) {
-    const n = p.valores.sobAnalise;
-    linhas.push(`Atenção: o total não inclui ${plural(n, 'modelo sob análise', 'modelos sob análise')}, que ${n === 1 ? 'depende' : 'dependem'} de orçamento complementar.`);
-  }
-  const cond = condicoes();
-  if (cond.length) linhas.push('', ...cond.map(([rotulo, valor]) => `${rotulo}: ${valor}`));
-  linhas.push('', `Proposta para análise e confirmação da ${CONFIG.empresa.nome}. Não é contrato, cobrança nem aceite.`);
-  return espacos(linhas.join('\n'));
-}
-
-function nomeArquivo(p) {
-  const dominio = semAcento(p.cliente.dominio).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'cliente';
-  return `Proposta-Credencial-Studio-${dominio}-${p.codigo}.pdf`;
-}
-
-// ---------------------------------------------------------------- registro no Firebase
 function documentoFirestore(p) {
   const reais = (c) => (c === null ? null : c / 100);
   return {
@@ -325,72 +377,40 @@ const comPrazo = (promessa, ms) => Promise.race([
   new Promise((_, rejeitar) => setTimeout(() => rejeitar(new Error('tempo esgotado')), ms)),
 ]);
 
-async function registrar(p, prefixo) {
-  const retorno = CONFIG.condicoes.retorno ? ` ${CONFIG.condicoes.retorno}` : '';
-  if (!CONFIG.firebase.ativo) { mensagem(`${prefixo}${retorno}`, 'ok'); return; }
-  if (estado.registrado === p.codigo) { mensagem(`${prefixo} A proposta ${p.codigo} já estava registrada.${retorno}`, 'ok'); return; }
-  try {
-    const { registrarProposta } = await import('./firebase.js');
-    await comPrazo(registrarProposta(documentoFirestore(p)), 12000);
-    estado.registrado = p.codigo;
-    mensagem(`${prefixo} Proposta ${p.codigo} registrada.${retorno}`, 'ok');
-  } catch (erro) {
-    console.warn('Registro da proposta não confirmado:', erro);
-    const contato = CONFIG.empresa.email ? ` para ${CONFIG.empresa.email}` : '';
-    mensagem(`${prefixo} Não foi possível registrar a proposta online agora. Envie o PDF${contato} à ${CONFIG.empresa.nome}.`, 'erro');
-  }
-}
-
 function mensagem(texto, tipo = '') {
   const m = $('#mensagem');
   m.textContent = texto;
   m.className = `mensagem${tipo ? ' is-' + tipo : ''}`;
 }
 
-async function copiarTexto(texto) {
-  try { await navigator.clipboard.writeText(texto); return true; } catch { /* usa o método antigo */ }
-  const area = el('textarea', { readonly: true, style: 'position:fixed;left:-9999px;top:0' });
-  area.value = texto;
-  document.body.append(area);
-  area.select();
-  let ok = false;
-  try { ok = document.execCommand('copy'); } catch { ok = false; }
-  area.remove();
-  return ok;
-}
-
-async function executar(acao) {
+async function enviar() {
   const cliente = lerSolicitante();
   if (!cliente) return;
-  const botoes = document.querySelectorAll('.resumo__botoes .botao');
-  botoes.forEach((b) => { b.disabled = true; });
+  const retorno = CONFIG.condicoes.retorno ? ` ${CONFIG.condicoes.retorno}` : '';
+  const botao = $('.resumo__enviar');
+  const p = montarProposta(cliente);
+  if (estado.registrado === p.codigo) { mensagem(`Esta proposta já foi enviada (código ${p.codigo}).${retorno}`, 'ok'); return; }
+  if (!CONFIG.firebase.ativo) { mensagem('O envio está desligado nesta página.', 'erro'); return; }
+  botao.disabled = true;
+  mensagem('Enviando a proposta…');
   try {
-    const p = montarProposta(cliente);
-    if (acao === 'pdf') {
-      mensagem('Gerando o PDF…');
-      try {
-        const doc = await gerarPdf(p);
-        doc.save(nomeArquivo(p));
-      } catch (erro) {
-        console.error(erro);
-        mensagem('Não foi possível gerar o PDF. Use “Copiar resumo” e tente de novo mais tarde.', 'erro');
-        return;
-      }
-      await registrar(p, 'PDF gerado.');
-    } else {
-      const ok = await copiarTexto(textoResumo(p));
-      if (!ok) { mensagem('Não foi possível copiar automaticamente. Gere o PDF da proposta.', 'erro'); return; }
-      await registrar(p, 'Resumo copiado.');
-    }
+    const { registrarProposta } = await import('./firebase.js');
+    await comPrazo(registrarProposta(documentoFirestore(p)), 12000);
+    estado.registrado = p.codigo;
+    mensagem(`Proposta enviada. Código ${p.codigo}.${retorno}`, 'ok');
+  } catch (erro) {
+    console.warn('Envio da proposta não confirmado:', erro);
+    mensagem('Não foi possível enviar agora. Verifique a internet e tente de novo.', 'erro');
   } finally {
-    botoes.forEach((b) => { b.disabled = false; });
+    botao.disabled = false;
   }
 }
 
 // ---------------------------------------------------------------- início
 function iniciar() {
   preencherTextos();
-  iniciarVitrine();
+  preencherPropostaInicial();
+  iniciarTour();
   montarCatalogo();
   carregarSelecao();
   atualizar();
@@ -404,8 +424,7 @@ function iniciar() {
     });
   });
   $('#busca').addEventListener('input', (e) => { estado.busca = e.target.value; aplicarFiltro(); });
-  $('#formulario').addEventListener('submit', (e) => { e.preventDefault(); executar('pdf'); });
-  document.querySelector('[data-acao="copiar"]').addEventListener('click', () => executar('copiar'));
+  $('#formulario').addEventListener('submit', (e) => { e.preventDefault(); enviar(); });
   $('#formulario').addEventListener('input', (e) => { if (e.target.getAttribute('aria-invalid') === 'true') e.target.removeAttribute('aria-invalid'); });
 
   if (CONFIG.firebase.ativo && CONFIG.firebase.analytics && !LOCAL) {
@@ -416,9 +435,8 @@ function iniciar() {
   if (LOCAL) {
     // Apoio aos testes locais.
     window.__proposta = {
-      calcular, montarProposta, textoResumo, estado, CONFIG, lerSolicitante,
+      calcular, montarProposta, estado, CONFIG, lerSolicitante,
       selecionar: (ids) => { estado.selecionados.clear(); ids.forEach((id) => alternar(id, true)); atualizar(); },
-      pdf: (p) => gerarPdf(p),
     };
   }
 }

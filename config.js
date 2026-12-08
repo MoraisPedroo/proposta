@@ -8,12 +8,44 @@ export const CONFIG = {
 
   empresa: {
     nome: 'DP Systems',
+    nomeFantasia: 'Dp Systems',
+    slogan: 'Tecnologia corporativa',
+    descricao: 'Transformamos desafios complexos em software exclusivo. Engenharia on-demand para impulsionar qualquer modelo de negócio.',
     site: 'https://www.dpsystemsbrasil.com.br',
-    // Opcionais: aparecem no rodapé, nas condições e no PDF só quando preenchidos.
-    razaoSocial: '',
-    cnpj: '',
+    razaoSocial: 'PEDRO HENRIQUE MORAIS DE ASSIS & CIA LTDA',
+    cnpj: '65.147.732/0001-54',
+    localizacao: 'Pinheiros, São Paulo - SP',
+    situacao: 'Ativa',
+    fundacao: '2026',
+    administracao: ['Pedro H. Morais', 'Diego H. Pereira'],
+    // Opcionais: aparecem nas condições e no PDF só quando preenchidos.
     email: '',
     telefone: '',
+  },
+
+  // Seção "O aplicativo": vídeos gravados no Credencial Studio 1.7.51 com a base de demonstração.
+  // "video" é o nome dos arquivos em assets/videos/<video>.mp4 e <video>.webp (capa).
+  aplicativo: {
+    recursos: [
+      { video: 'cadastro', icone: 'pessoa', titulo: 'Cadastro e prévia',
+        resumo: 'Cada colaborador com nome, função, crachá, admissão, foto e modelo. A busca encontra por nome, crachá ou função, e a prévia mostra a frente e o verso na hora.',
+        legenda: 'Busca, troca de pessoa e prévia da frente e do verso' },
+      { video: 'foto', icone: 'foto', titulo: 'Fotos',
+        resumo: 'A foto salva em C:\\FOTOS com o número do crachá entra sozinha no cadastro. O tamanho da foto pode ser ajustado em cada pessoa.',
+        legenda: 'Ajuste do tamanho da foto e cadastro salvo' },
+      { video: 'lote', icone: 'tabela', titulo: 'Cadastro em lote',
+        resumo: 'Cole as linhas copiadas do Excel na tabela. Cada linha é conferida antes de salvar.',
+        legenda: 'Quatro linhas coladas do Excel de uma vez' },
+      { video: 'impressao', icone: 'impressora', titulo: 'Impressão na ZC300',
+        resumo: 'Escolha as pessoas, defina as cópias e envie frente e verso para a Zebra ZC300.',
+        legenda: 'Seleção das pessoas para imprimir' },
+      { video: 'conferencia', icone: 'conferencia', titulo: 'Conferência',
+        resumo: 'Antes de imprimir, a frente e o verso de cada cartão aparecem para conferência, um por um.',
+        legenda: 'Conferência da frente e do verso, cartão a cartão' },
+      { video: 'configuracoes', icone: 'ajustes', titulo: 'Configuração e backup',
+        resumo: 'Faces do cartão, giro do verso, ajuste de posição, importação do Access e de CSV, exportação, pasta compartilhada e backup completo.',
+        legenda: 'Ajustes de impressão, dados e backups' },
+    ],
   },
 
   condicoes: {
