@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F6F8FC">
+<meta name="description" content="Conheça o Credencial Studio: cadastro, fotos, impressão e backup de crachás.">
+<title>Credencial Studio · Aplicativo · DP Systems</title>
+<link rel="icon" href="assets/icone.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="app-page.js"></script>
+</head>
+<body>
+<header class="topo">
+  <a class="topo__marca" href="index.html" aria-label="Voltar à proposta"><span class="logo-dp" aria-hidden="true">DP</span><span><strong>Credencial Studio</strong><span>Proposta comercial</span></span></a>
+  <nav class="topo__nav" aria-label="Seções"><a href="index.html">Proposta</a><a href="aplicativo.html" aria-current="page">Aplicativo</a><a href="index.html#modelos">Modelos</a><a href="index.html#empresa">Empresa</a></nav>
+  <a class="topo__entrar" href="admin.html">Entrar</a>
+</header>
+<main class="pagina-aplicativo">
+  <div class="pagina-aplicativo__intro"><a href="index.html" class="voltar">← Voltar à proposta</a><h1>Conheça o Credencial Studio</h1><p>Uma demonstração das principais etapas de cadastro, conferência e impressão de crachás.</p></div>
+  <section class="secao app" id="aplicativo" aria-labelledby="app-titulo">
+    <div class="secao__topo">
+      <h2 id="app-titulo">O aplicativo</h2>
+      <p>Credencial Studio <span data-texto="versaoApp"></span>, gravado com uma base de demonstração e pessoas fictícias.</p>
+    </div>
+    <div class="tour">
+      <figure class="tour__tela">
+        <video id="tour-video" muted playsinline preload="metadata" aria-describedby="tour-legenda"></video>
+        <figcaption class="tour__legenda" id="tour-legenda"></figcaption>
+        <button type="button" class="tour__pausa" id="tour-pausa" aria-label="Pausar o vídeo">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="icone-pausa" d="M8 5h3v14H8zM13 5h3v14h-3z"/><path class="icone-play" d="M8 5l11 7-11 7z"/></svg>
+        </button>
+        <div class="tour__progresso" aria-hidden="true"><span id="tour-barra"></span></div>
+      </figure>
+      <ul class="tour__lista" id="tour-lista"></ul>
+    </div>
+  </section>
+
+  <div class="pagina-aplicativo__acoes"><a class="botao botao--primario" href="index.html#modelos">Escolher modelos</a></div>
+</main>
+<footer class="rodape"><p><strong>DP Systems</strong> · PEDRO HENRIQUE MORAIS DE ASSIS & CIA LTDA · CNPJ 65.147.732/0001-54</p><p>Vídeos com dados de demonstração e pessoas fictícias.</p></footer>
+</body>
+</html>

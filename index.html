@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="Proposta comercial da DP Systems para o Credencial Studio: proposta inicial, valores e modelos de crachá.">
-<meta name="theme-color" content="#060A12">
+<meta name="theme-color" content="#F6F8FC">
 <title>Proposta comercial · Credencial Studio · DP Systems</title>
 <link rel="icon" href="assets/icone.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,7 +22,7 @@
   </a>
   <nav class="topo__nav" aria-label="Seções">
     <a href="#inicio">Proposta</a>
-    <a href="#aplicativo">Aplicativo</a>
+    <a href="aplicativo.html">Aplicativo</a>
     <a href="#modelos">Modelos</a>
     <a href="#empresa">Empresa</a>
   </nav>
@@ -33,45 +33,12 @@
   <section class="hero" id="inicio" aria-labelledby="hero-titulo">
     <div class="hero__texto">
       <p class="sobretitulo">Proposta comercial · <span data-texto="empresa"></span></p>
-      <h1 id="hero-titulo">Proposta inicial</h1>
-      <p class="lead">A versão inicial do Credencial Studio, com o modelo Hermes Pardini, já foi disponibilizada. Esta proposta formaliza o uso e inclui os quatro modelos do pedido inicial. Vocês podem ajustar a escolha antes de enviar.</p>
-      <h2 class="hero__subtitulo">Como os valores funcionam</h2>
-      <ul class="regras">
-        <li><span class="regras__rotulo">Aplicativo</span><strong data-valor="aplicativo"></strong><span>cobrança única</span></li>
-        <li><span class="regras__rotulo">Modelo adicional</span><strong data-valor="arteElegivel"></strong><span>por modelo com escopo e base visual definidos</span></li>
-        <li class="regras--analise"><span class="regras__rotulo">Sob análise</span><strong>Fora do total</strong><span>modelos com layout novo ou requisitos a definir dependem de orçamento complementar</span></li>
-        <li class="regras--depois"><span class="regras__rotulo">Depois desta etapa</span><strong>Nova proposta</strong><span>para novas artes, mudanças e horas técnicas</span></li>
-      </ul>
+      <h1 id="hero-titulo">Escolha os modelos para sua proposta</h1>
+      <p class="lead">O modelo Hermes Pardini já foi disponibilizado gratuitamente nas versões Normal, Aprendiz, Terceiro e Visitante. Selecione abaixo os modelos adicionais que deseja incluir.</p>
       <div class="acoes">
-        <a class="botao botao--primario" href="#modelos">Revisar modelos e enviar</a>
-        <a class="botao" href="#aplicativo">Conhecer o aplicativo</a>
+        <a class="botao botao--primario" href="#modelos">Escolher modelos</a>
+        <a class="botao" href="aplicativo.html">Ver o Credencial Studio</a>
       </div>
-    </div>
-
-    <aside class="cartao-proposta" aria-labelledby="cartao-proposta-titulo">
-      <p class="rotulo-mono">Pedido inicial</p>
-      <h2 id="cartao-proposta-titulo">Resumo da proposta inicial</h2>
-      <ul class="cartao-proposta__itens" id="proposta-inicial"></ul>
-      <div class="cartao-proposta__total"><span>Total</span><strong id="proposta-inicial-total"></strong></div>
-      <p class="cartao-proposta__nota" data-texto="retorno"></p>
-    </aside>
-  </section>
-
-  <section class="secao app" id="aplicativo" aria-labelledby="app-titulo">
-    <div class="secao__topo">
-      <h2 id="app-titulo">O aplicativo</h2>
-      <p>Credencial Studio <span data-texto="versaoApp"></span>, gravado com uma base de demonstração e pessoas fictícias.</p>
-    </div>
-    <div class="tour">
-      <figure class="tour__tela">
-        <video id="tour-video" muted playsinline preload="metadata" aria-describedby="tour-legenda"></video>
-        <figcaption class="tour__legenda" id="tour-legenda"></figcaption>
-        <button type="button" class="tour__pausa" id="tour-pausa" aria-label="Pausar o vídeo">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="icone-pausa" d="M8 5h3v14H8zM13 5h3v14h-3z"/><path class="icone-play" d="M8 5l11 7-11 7z"/></svg>
-        </button>
-        <div class="tour__progresso" aria-hidden="true"><span id="tour-barra"></span></div>
-      </figure>
-      <ul class="tour__lista" id="tour-lista"></ul>
     </div>
   </section>
 
@@ -80,13 +47,13 @@
       <div class="catalogo__cabecalho">
         <div>
           <h2 id="catalogo-titulo">Modelos de crachá</h2>
-          <p>Prévias geradas pelo aplicativo com uma pessoa fictícia. Os modelos do pedido inicial já vêm marcados.</p>
+          <p>Prévias geradas pelo aplicativo com uma pessoa fictícia. Selecione os modelos que deseja incluir.</p>
         </div>
         <div class="filtros">
           <div class="filtros__botoes" role="group" aria-label="Filtrar modelos">
             <button type="button" data-filtro="todos" aria-pressed="true">Todos</button>
-            <button type="button" data-filtro="elegivel" aria-pressed="false">Com preço</button>
-            <button type="button" data-filtro="analise" aria-pressed="false">Sob análise</button>
+            <button type="button" data-filtro="incluido" aria-pressed="false">Gratuito</button>
+            <button type="button" data-filtro="elegivel" aria-pressed="false">Adicionais</button>
             <button type="button" data-filtro="selecionados" aria-pressed="false">Selecionados</button>
           </div>
           <input type="search" id="busca" placeholder="Buscar modelo" aria-label="Buscar modelo pelo nome">
@@ -112,7 +79,7 @@
           </div>
           <button type="submit" class="botao botao--primario resumo__enviar">Enviar proposta</button>
           <p class="mensagem" id="mensagem" role="status" aria-live="polite"></p>
-          <p class="privacidade">Guardamos só o usuário, o domínio e os modelos escolhidos. Não é contrato, cobrança nem aceite.</p>
+          <p class="privacidade">Registramos o usuário, o domínio, os modelos escolhidos e os valores da proposta. Não é contrato, cobrança nem aceite.</p>
         </form>
       </div>
     </aside>

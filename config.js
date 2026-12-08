@@ -71,72 +71,68 @@ export const CONFIG = {
 
   precos: {
     aplicativo: 1500,      // cobrança única
-    arteElegivel: 100,     // valor desta fase, por modelo com escopo e base visual definidos
+    arteElegivel: 100,     // valor fixo por modelo adicional nesta proposta
   },
 
-  // Situação de cada modelo:
-  //   'incluido'  → já disponibilizado; não entra na seleção.
-  //   'elegivel'  → entra no total com o preço de precos.arteElegivel (ou "preco" do próprio modelo).
-  //   'analise'   → "Sob análise": pode ser marcado, mas não entra no total (orçamento complementar).
-  // Para liberar um modelo a R$ 100, troque 'analise' por 'elegivel'.
-  // marcado: true → o modelo já vem marcado na primeira visita (o cliente pode desmarcar).
+  // Hermes Pardini já foi disponibilizado gratuitamente. Todos os demais modelos
+  // podem ser escolhidos por R$ 100 cada. Nenhum adicional inicia selecionado.
   // "imagem" é o nome das prévias em assets/modelos/<imagem>-frente.webp e -verso.webp.
   modelos: [
     { imagem: 'hermes-pardini', nome: 'Hermes Pardini', status: 'incluido',
-      nota: 'Versão inicial já disponibilizada, com faixas Aprendiz, Terceiro e Visitante.' },
+      versoes: ['Normal', 'Aprendiz', 'Terceiro', 'Visitante'] },
 
     // Pedido inicial do cliente
-    { imagem: 'layout-grupo-fleury-corporativo', nome: 'Grupo Fleury · Corporativo', status: 'elegivel', destaque: 'Pedido inicial', marcado: true,
+    { imagem: 'layout-grupo-fleury-corporativo', nome: 'Grupo Fleury · Corporativo', status: 'elegivel', destaque: 'Pedido inicial',
       nota: 'Verso com QR e número do cartão de acesso.' },
-    { imagem: 'layout-fleury', nome: 'Fleury', status: 'elegivel', destaque: 'Pedido inicial', marcado: true,
+    { imagem: 'layout-fleury', nome: 'Fleury', status: 'elegivel', destaque: 'Pedido inicial',
       nota: 'Verso com QR e número do cartão de acesso.' },
-    { imagem: 'layout-terceiro-grupo-fleury', nome: 'Terceiro · Grupo Fleury', status: 'elegivel', destaque: 'Pedido inicial', marcado: true,
+    { imagem: 'layout-terceiro-grupo-fleury', nome: 'Terceiro · Grupo Fleury', status: 'elegivel', destaque: 'Pedido inicial',
       nota: 'Verso com QR e número do cartão de acesso.' },
-    { imagem: 'layout-a-plus', nome: 'A+ Medicina Diagnóstica', status: 'elegivel', destaque: 'Pedido inicial', marcado: true,
+    { imagem: 'layout-a-plus', nome: 'A+ Medicina Diagnóstica', status: 'elegivel', destaque: 'Pedido inicial',
       nota: 'Verso com QR e número do cartão de acesso.' },
 
-    // Artes adaptadas à grade dos modelos Fleury (1.7.50); aguardam validação comercial
-    { imagem: 'layout-cpc', nome: 'CPC', status: 'analise' },
-    { imagem: 'layout-diagmax', nome: 'Diagmax', status: 'analise' },
-    { imagem: 'layout-felippe-mattoso', nome: 'Clínica Felippe Mattoso', status: 'analise' },
-    { imagem: 'layout-fertilidade', nome: 'Fertilidade', status: 'analise' },
-    { imagem: 'layout-inlab', nome: 'Inlab', status: 'analise' },
-    { imagem: 'layout-irn', nome: 'IRN', status: 'analise' },
-    { imagem: 'layout-lafe', nome: 'Lafe', status: 'analise' },
-    { imagem: 'layout-vita', nome: 'Vita', status: 'analise' },
-    { imagem: 'layout-serdil-weinmann', nome: 'Serdil Weinmann', status: 'analise' },
-    { imagem: 'layout-weinmann', nome: 'Weinmann', status: 'analise' },
+    // Artes adaptadas à grade dos modelos Fleury
+    { imagem: 'layout-cpc', nome: 'CPC', status: 'elegivel' },
+    { imagem: 'layout-diagmax', nome: 'Diagmax', status: 'elegivel' },
+    { imagem: 'layout-felippe-mattoso', nome: 'Clínica Felippe Mattoso', status: 'elegivel' },
+    { imagem: 'layout-fertilidade', nome: 'Fertilidade', status: 'elegivel' },
+    { imagem: 'layout-inlab', nome: 'Inlab', status: 'elegivel' },
+    { imagem: 'layout-irn', nome: 'IRN', status: 'elegivel' },
+    { imagem: 'layout-lafe', nome: 'Lafe', status: 'elegivel' },
+    { imagem: 'layout-vita', nome: 'Vita', status: 'elegivel' },
+    { imagem: 'layout-serdil-weinmann', nome: 'Serdil Weinmann', status: 'elegivel' },
+    { imagem: 'layout-weinmann', nome: 'Weinmann', status: 'elegivel' },
 
-    // Artes que pedem nova distribuição dos campos
-    { imagem: 'layout-bioclinico', nome: 'Bioclínico', status: 'analise', nota: 'Posição dos campos a definir.' },
-    { imagem: 'layout-cip', nome: 'CIP', status: 'analise', nota: 'Posição dos campos a definir.' },
-    { imagem: 'layout-genesis', nome: 'Genesis', status: 'analise', nota: 'Posição dos campos a definir.' },
-    { imagem: 'layout-marcelo-magalhaes', nome: 'Marcelo Magalhães', status: 'analise', nota: 'Posição dos campos a definir.' },
-    { imagem: 'layout-pretti', nome: 'Pretti', status: 'analise', nota: 'Posição dos campos a definir.' },
-    { imagem: 'layout-saha', nome: 'Hospital SAHA', status: 'analise', nota: 'Posição dos campos a definir.' },
-    { imagem: 'layout-sao-lucas-sc', nome: 'São Lucas · SC', status: 'analise', nota: 'Posição dos campos a definir.' },
-    { imagem: 'layout-sao-lucas-sp', nome: 'São Lucas · SP', status: 'analise', nota: 'Posição dos campos a definir.' },
+    // Outros modelos disponíveis para escolha
+    { imagem: 'layout-bioclinico', nome: 'Bioclínico', status: 'elegivel' },
+    { imagem: 'layout-cip', nome: 'CIP', status: 'elegivel' },
+    { imagem: 'layout-genesis', nome: 'Genesis', status: 'elegivel' },
+    { imagem: 'layout-marcelo-magalhaes', nome: 'Marcelo Magalhães', status: 'elegivel' },
+    { imagem: 'layout-pretti', nome: 'Pretti', status: 'elegivel' },
+    { imagem: 'layout-saha', nome: 'Hospital SAHA', status: 'elegivel' },
+    { imagem: 'layout-sao-lucas-sc', nome: 'São Lucas · SC', status: 'elegivel' },
+    { imagem: 'layout-sao-lucas-sp', nome: 'São Lucas · SP', status: 'elegivel' },
 
-    // Só a frente foi fornecida
-    { imagem: 'layout-campana-pardini-express', nome: 'Campana · Pardini Express', status: 'analise', nota: 'Verso ainda sem arte.' },
-    { imagem: 'layout-moacir', nome: 'Clínica Dr. Moacir Cunha', status: 'analise', nota: 'Verso ainda sem arte.' },
-    { imagem: 'layout-retina-clinic', nome: 'Retina Clinic', status: 'analise', nota: 'Verso ainda sem arte.' },
+    // Modelos adicionais
+    { imagem: 'layout-campana-pardini-express', nome: 'Campana · Pardini Express', status: 'elegivel' },
+    { imagem: 'layout-moacir', nome: 'Clínica Dr. Moacir Cunha', status: 'elegivel' },
+    { imagem: 'layout-retina-clinic', nome: 'Retina Clinic', status: 'elegivel' },
 
-    // Modelos anteriores com arte pronta no aplicativo; preço desta fase ainda não confirmado
-    { imagem: 'diagnostika', nome: 'Diagnostika', status: 'analise' },
-    { imagem: 'dle', nome: 'DLE', status: 'analise' },
-    { imagem: 'toxicologia', nome: 'Toxicologia Pardini', status: 'analise' },
-    { imagem: 'centro-medicina', nome: 'Centro de Medicina', status: 'analise' },
-    { imagem: 'labclass', nome: 'Labclass', status: 'analise' },
-    { imagem: 'pardis', nome: 'Pardis', status: 'analise' },
-    { imagem: 'odivania', nome: 'Clínica Dra. Odivânia', status: 'analise' },
-    { imagem: 'ecoar', nome: 'Ecoar', status: 'analise' },
-    { imagem: 'iacs', nome: 'IACS', status: 'analise' },
-    { imagem: 'paulo-azevedo', nome: 'Laboratório Paulo C. Azevedo', status: 'analise' },
-    { imagem: 'csv', nome: 'CSV', status: 'analise' },
-    { imagem: 'hugo', nome: 'Laboratório Hugo', status: 'analise' },
-    { imagem: 'methodos', nome: 'Méthodos', status: 'analise' },
-    { imagem: 'padrao-rosa', nome: 'Padrão Medicina Diagnóstica', status: 'analise' },
+    // Modelos anteriores com arte pronta no aplicativo
+    { imagem: 'diagnostika', nome: 'Diagnostika', status: 'elegivel' },
+    { imagem: 'dle', nome: 'DLE', status: 'elegivel' },
+    { imagem: 'toxicologia', nome: 'Toxicologia Pardini', status: 'elegivel' },
+    { imagem: 'centro-medicina', nome: 'Centro de Medicina', status: 'elegivel' },
+    { imagem: 'labclass', nome: 'Labclass', status: 'elegivel' },
+    { imagem: 'pardis', nome: 'Pardis', status: 'elegivel' },
+    { imagem: 'odivania', nome: 'Clínica Dra. Odivânia', status: 'elegivel' },
+    { imagem: 'ecoar', nome: 'Ecoar', status: 'elegivel' },
+    { imagem: 'iacs', nome: 'IACS', status: 'elegivel' },
+    { imagem: 'paulo-azevedo', nome: 'Laboratório Paulo C. Azevedo', status: 'elegivel' },
+    { imagem: 'csv', nome: 'CSV', status: 'elegivel' },
+    { imagem: 'hugo', nome: 'Laboratório Hugo', status: 'elegivel' },
+    { imagem: 'methodos', nome: 'Méthodos', status: 'elegivel' },
+    { imagem: 'padrao-rosa', nome: 'Padrão Medicina Diagnóstica', status: 'elegivel' },
   ],
 
   // Banco de dados das propostas (Cloud Firestore). As chaves web do Firebase são públicas por natureza;

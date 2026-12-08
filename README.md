@@ -4,17 +4,14 @@ Site estático, sem build, com a proposta comercial da DP Systems para o Credenc
 
 | Parte | O que mostra |
 |---|---|
-| Primeira tela | A proposta inicial (aplicativo, modelo Hermes Pardini incluído e os quatro modelos do pedido inicial, total de R$ 1.900,00) e como os valores funcionam. Cabe inteira em um notebook de 1366 × 600 sem rolar. |
-| O aplicativo | Vídeos curtos gravados no próprio Credencial Studio 1.7.51, com pessoas fictícias, e um resumo de cada recurso ao lado. |
-| Modelos | Catálogo com frente e verso de cada modelo. Os quatro do pedido inicial já vêm marcados; o resumo mostra o total em reais na hora. |
+| Primeira tela | Convite direto para escolher os modelos. Os valores aparecem somente no resumo ao lado do catálogo. |
+| O aplicativo (`/aplicativo`) | Página separada com vídeos curtos do Credencial Studio 1.7.51 e resumo dos recursos. |
+| Modelos | Hermes Pardini foi disponibilizado gratuitamente nas versões Normal, Aprendiz, Terceiro e Visitante. Todos os adicionais custam R$ 100,00 e começam desmarcados. |
 | Envio | O cliente informa o **usuário da organização** (ex.: `pedro.assis`) e o **domínio** (ex.: `grupofleury`) e clica em **Enviar proposta**. A proposta fica registrada no Firestore. |
 | Empresa | Dados da DP Systems: razão social, nome fantasia, CNPJ, localização e administração. |
 | Área DP Systems (`/admin`) | Login e lista das propostas recebidas, com o PDF de cada uma. |
 
 O site não cobra, não gera Pix e não aceita contrato. A DP Systems dá retorno em até 2 dias úteis.
-
-![Primeira tela em 1366 × 600](docs/captura-notebook-inicio.png)
-![O aplicativo](docs/captura-notebook-aplicativo.png)
 
 ## Firebase (projeto `proposta-4cec7`)
 
@@ -45,30 +42,20 @@ Cada proposta vira um documento na coleção `propostas`:
 |---|---|
 | `codigo` | Código mostrado ao cliente depois do envio. |
 | `cliente.usuario`, `cliente.dominio` | Quem enviou a proposta. |
-| `itens` | Id, nome, `situacao` e `precoUnitario` de cada modelo (`null` quando está sob análise). |
+| `itens` | Id, nome, `situacao` e `precoUnitario` de cada modelo selecionado. |
 | `valores` | Aplicativo, artes, total e quantidades. |
 | `versaoApp`, `origem`, `criadaEm` | Versão do app, endereço do site e data. |
 
 Enviar de novo a mesma proposta, com o mesmo usuário, o mesmo domínio e a mesma seleção, não grava outro documento. As propostas aparecem na área de login e em **Firestore Database → Dados**.
 
-## Situação dos modelos (1.7.51)
+## Modelos e valores
 
-| Situação no site | Modelos | Observação |
-|---|---|---|
-| Incluído | Hermes Pardini | Versão inicial já disponibilizada. |
-| R$ 100,00, já marcados | Grupo Fleury · Corporativo, Fleury, Terceiro · Grupo Fleury, A+ Medicina Diagnóstica | Pedido inicial. Arte pronta no 1.7.51, ainda sem prova em cartão físico na ZC300. O verso usa o número do cartão de acesso. |
-| Sob análise | CPC, Diagmax, Clínica Felippe Mattoso, Fertilidade, Inlab, IRN, Lafe, Vita, Serdil Weinmann, Weinmann | Arte adaptada à grade Fleury, aguardando validação comercial. |
-| Sob análise | Bioclínico, CIP, Genesis, Marcelo Magalhães, Pretti, Hospital SAHA, São Lucas · SC, São Lucas · SP | Posição dos campos a definir. |
-| Sob análise | Campana · Pardini Express, Clínica Dr. Moacir Cunha, Retina Clinic | Só a frente tem arte. |
-| Sob análise | Diagnostika, DLE, Toxicologia Pardini, Centro de Medicina, Labclass, Pardis, Clínica Dra. Odivânia, Ecoar, IACS, Laboratório Paulo C. Azevedo, CSV, Laboratório Hugo, Méthodos, Padrão Medicina Diagnóstica | Modelos anteriores com arte pronta; preço desta fase não confirmado. |
+- O aplicativo tem cobrança única de R$ 1.500,00.
+- O modelo Hermes Pardini já foi disponibilizado gratuitamente nas versões Normal, Aprendiz, Terceiro e Visitante; não entra na seleção nem no total de artes.
+- Todos os outros modelos do catálogo custam R$ 100,00 cada. Nenhum começa selecionado, incluindo os quatro modelos do pedido inicial.
+- O total fica no resumo ao lado dos modelos selecionados. Após a seleção, ela permanece no navegador para que o cliente possa continuar depois.
 
-Em `config.js`:
-
-- **Liberar a R$ 100:** troque `status: 'analise'` por `status: 'elegivel'`.
-- **Preço próprio:** acrescente `preco: 150`.
-- **Já vir marcado:** acrescente `marcado: true`.
-
-Os preços ficam em `precos`, o prazo de retorno em `condicoes.retorno` e os dados da empresa em `empresa`.
+Preços e lista de modelos ficam em `config.js`.
 
 ## Executar localmente
 
@@ -94,8 +81,9 @@ O `robots.txt` bloqueia buscadores.
 | Arquivo | Conteúdo |
 |---|---|
 | `config.js` | Preços, modelos, condições, dados da empresa, textos dos vídeos, conta da área de login e Firebase. É o único arquivo a editar no dia a dia. |
-| `index.html`, `styles.css` | Página da proposta, em tema escuro, para celular e computador. |
-| `app.js` | Proposta inicial, vídeos, catálogo, resumo e envio. |
+| `index.html`, `styles.css` | Página da proposta em tema claro, para celular e computador. |
+| `app.js` | Catálogo, seleção, resumo e envio. |
+| `aplicativo.html`, `app-page.js`, `tour.js` | Página separada de demonstração e seus vídeos. |
 | `admin.html`, `admin.js` | Área DP Systems: login e lista de propostas. |
 | `comum.js`, `pdf.js`, `firebase.js` | Funções comuns, PDF (jsPDF 2.5.1, só na área de login) e Firebase (SDK 10.12.2). |
 | `assets/modelos/` | Prévias de 380 × 602 px geradas pelo Credencial Studio 1.7.51 (`Core.Render`). |
@@ -105,4 +93,4 @@ O `robots.txt` bloqueia buscadores.
 
 As pessoas das prévias, das telas e dos vídeos são fictícias. As fotos de "Ana Beatriz Moreira" e "Carlos Eduardo Nunes" foram criadas no Gemini.
 
-Depois de trocar imagens ou vídeos, mude `VERSAO_ARQUIVOS` em `app.js` para o navegador buscar a versão nova.
+Depois de trocar imagens ou vídeos, mude `VERSAO_ARQUIVOS` em `app.js` e `tour.js` para o navegador buscar a versão nova.
