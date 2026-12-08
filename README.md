@@ -18,11 +18,11 @@ O site não cobra, não gera Pix e não aceita contrato. A DP Systems dá retorn
 Configurado em 08/12/2026:
 
 - **Login por e-mail e senha:** ativado em Authentication.
-- **Regras do banco:** `firestore.rules` publicado. O site só cria propostas, só a conta da DP Systems lê, e ninguém altera nem apaga pelo navegador.
+- **Regras do banco:** `firestore.rules` limita a criação de propostas e a leitura à conta da DP Systems. Ao trocar o e-mail administrativo, é preciso publicar a regra atualizada no Firebase.
 
 ### Conta da área de login
 
-A conta é `admin@proposta-4cec7.firebaseapp.com`. No site, quem digita o usuário `admin` entra com esse e-mail. A senha é própria da área administrativa; não é a senha do Teams e nunca fica no código.
+A conta é `admin@proposta.com`. O Firebase cadastra a conta por e-mail e senha; no site, o usuário `admin` é um atalho para esse e-mail. A senha é própria da área administrativa; não é a senha do Teams e nunca fica no código.
 
 Para confirmar se a conta existe, abra o projeto `proposta-4cec7` no Firebase Console e vá a **Authentication → Usuários**. Se ela não existir, crie-a nessa tela com o e-mail acima e uma senha nova. Não compartilhe nem versione a senha.
 

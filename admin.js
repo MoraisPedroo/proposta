@@ -51,7 +51,7 @@ async function entrar(evento) {
   const senha = form.elements.senha.value;
   if (!usuario.trim() || !senha) { aviso('#login-mensagem', 'Informe o usuário e a senha.', 'erro'); return; }
   const email = emailDoUsuario(usuario);
-  if (!email) { aviso('#login-mensagem', 'Use o usuário admin para entrar nesta área.', 'erro'); return; }
+  if (!email) { aviso('#login-mensagem', 'Use admin ou o e-mail da conta cadastrada no Firebase.', 'erro'); return; }
   botao.disabled = true;
   aviso('#login-mensagem', 'Entrando…');
   try {

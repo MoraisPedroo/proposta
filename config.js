@@ -66,7 +66,7 @@ export const CONFIG = {
   // Firebase Authentication com o e-mail abaixo. O mesmo e-mail está em firestore.rules.
   admin: {
     usuario: 'admin',
-    email: 'admin@proposta-4cec7.firebaseapp.com',
+    email: 'admin@proposta.com',
   },
 
   precos: {
