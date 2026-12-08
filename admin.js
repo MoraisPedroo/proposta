@@ -104,15 +104,18 @@ function renderTabela() {
     const modelos = p.itens.length
       ? p.itens.map((i) => (i.situacao === 'elegivel' ? i.nome : `${i.nome} (sob análise)`)).join(', ')
       : 'Nenhum modelo adicional';
-    const botao = el('button', { type: 'button', class: 'botao', 'aria-label': `Baixar o PDF da proposta ${p.codigo}` }, 'PDF');
-    botao.addEventListener('click', () => baixarPdf(p, botao));
+    const botaoPdf = el('button', { type: 'button', class: 'botao', 'aria-label': `Baixar o PDF da proposta ${p.codigo}` }, 'PDF');
+    botaoPdf.addEventListener('click', () => baixarPdf(p, botaoPdf));
+    const botaoApagar = el('button', { type: 'button', class: 'botao botao--apagar', 'aria-label': `Apagar a proposta ${p.codigo}` }, 'Apagar');
+    botaoApagar.disabled = !documento.id;
+    botaoApagar.addEventListener('click', () => apagarProposta(p, documento.id, botaoApagar));
     return el('tr', {},
       el('td', {}, data),
       el('td', {}, p.codigo),
       el('td', {}, p.cliente.usuario),
       el('td', {}, modelos, p.valores.sobAnalise ? el('small', { class: 'analise' }, `${p.valores.sobAnalise} sob análise, fora do total`) : null),
       el('td', { class: 'num' }, moeda(p.valores.total)),
-      el('td', {}, botao));
+      el('td', {}, el('div', { class: 'tabela__acoes' }, botaoPdf, botaoApagar)));
   });
   $('#linhas').replaceChildren(...linhas);
   const n = propostas.length;
@@ -131,6 +134,25 @@ async function baixarPdf(p, botao) {
     console.error(erro);
     aviso('#painel-mensagem', 'Não foi possível gerar o PDF desta proposta.', 'erro');
   } finally {
+    botao.disabled = false;
+  }
+}
+
+async function apagarProposta(p, id, botao) {
+  if (!id || !window.confirm(`Apagar a proposta ${p.codigo} do usuário ${p.cliente.usuario}? Esta ação não pode ser desfeita.`)) return;
+  botao.disabled = true;
+  aviso('#painel-mensagem', `Apagando a proposta ${p.codigo}…`);
+  try {
+    await (await firebase()).apagarProposta(id);
+    propostas = propostas.filter((documento) => documento.id !== id);
+    renderTabela();
+    aviso('#painel-mensagem', `Proposta ${p.codigo} apagada.`);
+    $('#atualizar').focus();
+  } catch (erro) {
+    console.warn(erro);
+    aviso('#painel-mensagem', erro.code === 'permission-denied'
+      ? 'A exclusão ainda não está liberada no Firestore. Publique a versão atual de firestore.rules no console do Firebase.'
+      : `Não foi possível apagar a proposta ${p.codigo}.`, 'erro');
     botao.disabled = false;
   }
 }

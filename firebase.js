@@ -23,7 +23,7 @@ async function autenticacao() {
   return { auth: m.getAuth(instancia), m };
 }
 
-// Página da proposta: só cria documentos (as regras não deixam ler, alterar nem apagar).
+// Página pública da proposta: visitantes só criam documentos.
 export async function registrarProposta(documento) {
   const { banco, f } = await firestore();
   const ref = await f.addDoc(f.collection(banco, CONFIG.firebase.colecao), { ...documento, criadaEm: f.serverTimestamp() });
@@ -52,6 +52,11 @@ export async function listarPropostas(maximo = 500) {
   const consulta = f.query(f.collection(banco, CONFIG.firebase.colecao), f.orderBy('criadaEm', 'desc'), f.limit(maximo));
   const resultado = await f.getDocs(consulta);
   return resultado.docs.map((d) => ({ id: d.id, ...d.data() }));
+}
+
+export async function apagarProposta(id) {
+  const { banco, f } = await firestore();
+  return f.deleteDoc(f.doc(banco, CONFIG.firebase.colecao, id));
 }
 
 export async function iniciarAnalytics() {

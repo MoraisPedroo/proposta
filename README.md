@@ -9,7 +9,7 @@ Site estático, sem build, com a proposta comercial da DP Systems para o Credenc
 | Modelos | Hermes Pardini tem prévias de frente e verso nas versões Normal, Aprendiz, Terceiro e Visitante. Todos os adicionais custam R$ 100,00 e começam desmarcados. |
 | Envio | O cliente informa somente o **usuário da organização** (ex.: `nome.sobrenome`) e clica em **Enviar proposta**. O domínio `grupofleury` é fixo e segue no registro do Firestore. |
 | Empresa | Dados da DP Systems: razão social, nome fantasia, CNPJ, localização e administração. |
-| Área DP Systems (`/admin`) | Login e lista das propostas recebidas, com o PDF de cada uma. |
+| Área DP Systems (`/admin`) | Login e lista das propostas recebidas, com PDF e exclusão individual mediante confirmação. |
 
 O site não cobra, não gera Pix e não aceita contrato. A DP Systems dá retorno em até 2 dias úteis.
 
@@ -18,7 +18,7 @@ O site não cobra, não gera Pix e não aceita contrato. A DP Systems dá retorn
 Configurado em 08/12/2026:
 
 - **Login por e-mail e senha:** ativado em Authentication.
-- **Regras do banco:** `firestore.rules` limita a criação de propostas e a leitura à conta da DP Systems. Ao trocar o e-mail administrativo, é preciso publicar a regra atualizada no Firebase.
+- **Regras do banco:** `firestore.rules` permite criar propostas, mas reserva a leitura e a exclusão à conta da DP Systems. Alterações nessa regra só entram em vigor depois da publicação no Firebase.
 
 ### Conta da área de login
 
@@ -29,6 +29,8 @@ Para confirmar se a conta existe, abra o projeto `proposta-4cec7` no Firebase Co
 A senha também pode ser trocada depois em **Authentication → Usuários**, no menu da conta.
 
 Se trocar o e-mail da conta, troque também em `config.js` (`admin.email`) e em `firestore.rules` (função `ehAdmin`), e publique as regras de novo.
+
+Para ativar a exclusão individual na área administrativa, publique o conteúdo atualizado de `firestore.rules` em **Firestore Database → Regras**. A regra permite `delete` somente para `ehAdmin()`; o Git e a Vercel não publicam as regras do Firebase.
 
 ### Propostas registradas
 

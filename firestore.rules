@@ -3,7 +3,7 @@ rules_version = '2';
 // Regras do Cloud Firestore do site de proposta do Credencial Studio.
 // - O site so pode CRIAR documentos em "propostas", com os campos e tamanhos esperados.
 // - So a conta da DP Systems (Firebase Authentication, e-mail abaixo) le as propostas.
-// - Ninguem altera nem apaga propostas pelo navegador.
+// - So a conta da DP Systems pode APAGAR propostas; ninguem pode altera-las.
 // Se trocar o e-mail da conta, troque aqui e em config.js (admin.email).
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -50,7 +50,8 @@ service cloud.firestore {
         && textoAte(request.resource.data.origem, 120)
         && request.resource.data.criadaEm == request.time;
       allow read: if ehAdmin();
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if ehAdmin();
     }
   }
 }

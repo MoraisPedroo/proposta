@@ -280,6 +280,9 @@ main { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px) 32px
 .tabela small { display: block; color: var(--texto-3); }
 .tabela .analise { color: var(--ambar); }
 .tabela .botao { min-height: 34px; padding: 4px 12px; font-size: 13px; }
+.tabela__acoes { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.tabela__acoes .botao--apagar { color: var(--vermelho); border-color: var(--vermelho); }
+.tabela__acoes .botao--apagar:hover { background: #FFF1F0; }
 
 @media (max-width: 1100px) {
   .topo__nav { display: none; }
@@ -314,5 +317,20 @@ main { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px) 32px
   .regras strong { font-size: 15.5px; }
   .regras li > span:last-child { font-size: 11.5px; }
   .tour__item p { padding-left: 16px; }
+}
+@media (min-width: 1024px) and (max-height: 700px) {
+  .pagina-aplicativo { max-width: 1160px; }
+  .pagina-aplicativo__intro { padding: 18px 0 0; }
+  .pagina-aplicativo__intro h1 { margin-top: 0; font-size: clamp(30px, 3vw, 38px); }
+  .pagina-aplicativo__intro p { margin-top: 6px; font-size: 15px; }
+  .pagina-aplicativo .app { margin-top: 12px; padding-block: 16px; }
+  .pagina-aplicativo .tour { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 14px; margin-top: 8px; }
+  .pagina-aplicativo .tour__lista { gap: 4px; }
+  .pagina-aplicativo .tour__item button { gap: 10px; padding: 6px 10px; font-size: 14px; }
+  .pagina-aplicativo .tour__icone { width: 30px; height: 30px; }
+  .pagina-aplicativo .tour__item p { padding: 0 10px 8px 50px; font-size: 12.5px; }
+}
+@media (min-width: 1101px) and (max-height: 700px) {
+  .pagina-aplicativo__intro .voltar { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
