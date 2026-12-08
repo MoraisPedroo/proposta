@@ -91,6 +91,22 @@ export const CONFIG = {
     { imagem: 'layout-terceiro-grupo-fleury', nome: 'Terceiro · Grupo Fleury', status: 'elegivel' },
     { imagem: 'layout-a-plus', nome: 'A+ Medicina Diagnóstica', status: 'elegivel' },
 
+    // Sequência principal da proposta
+    { imagem: 'diagnostika', nome: 'Diagnostika', status: 'elegivel' },
+    { imagem: 'dle', nome: 'DLE', status: 'elegivel' },
+    { imagem: 'toxicologia', nome: 'Toxicologia Pardini', status: 'elegivel' },
+    { imagem: 'centro-medicina', nome: 'Centro de Medicina', status: 'elegivel' },
+    { imagem: 'labclass', nome: 'Labclass', status: 'elegivel' },
+    { imagem: 'pardis', nome: 'Pardis', status: 'elegivel' },
+    { imagem: 'odivania', nome: 'Clínica Dra. Odivânia', status: 'elegivel' },
+    { imagem: 'ecoar', nome: 'Ecoar', status: 'elegivel' },
+    { imagem: 'iacs', nome: 'IACS', status: 'elegivel' },
+    { imagem: 'paulo-azevedo', nome: 'Laboratório Paulo C. Azevedo', status: 'elegivel' },
+    { imagem: 'csv', nome: 'CSV', status: 'elegivel' },
+    { imagem: 'hugo', nome: 'Laboratório Hugo', status: 'elegivel' },
+    { imagem: 'methodos', nome: 'Méthodos', status: 'elegivel' },
+    { imagem: 'padrao-rosa', nome: 'Padrão Medicina Diagnóstica', status: 'elegivel' },
+
     // Artes adaptadas à grade dos modelos Fleury
     { imagem: 'layout-cpc', nome: 'CPC', status: 'elegivel' },
     { imagem: 'layout-diagmax', nome: 'Diagmax', status: 'elegivel' },
@@ -118,21 +134,6 @@ export const CONFIG = {
     { imagem: 'layout-moacir', nome: 'Clínica Dr. Moacir Cunha', status: 'elegivel' },
     { imagem: 'layout-retina-clinic', nome: 'Retina Clinic', status: 'elegivel' },
 
-    // Modelos anteriores com arte pronta no aplicativo
-    { imagem: 'diagnostika', nome: 'Diagnostika', status: 'elegivel' },
-    { imagem: 'dle', nome: 'DLE', status: 'elegivel' },
-    { imagem: 'toxicologia', nome: 'Toxicologia Pardini', status: 'elegivel' },
-    { imagem: 'centro-medicina', nome: 'Centro de Medicina', status: 'elegivel' },
-    { imagem: 'labclass', nome: 'Labclass', status: 'elegivel' },
-    { imagem: 'pardis', nome: 'Pardis', status: 'elegivel' },
-    { imagem: 'odivania', nome: 'Clínica Dra. Odivânia', status: 'elegivel' },
-    { imagem: 'ecoar', nome: 'Ecoar', status: 'elegivel' },
-    { imagem: 'iacs', nome: 'IACS', status: 'elegivel' },
-    { imagem: 'paulo-azevedo', nome: 'Laboratório Paulo C. Azevedo', status: 'elegivel' },
-    { imagem: 'csv', nome: 'CSV', status: 'elegivel' },
-    { imagem: 'hugo', nome: 'Laboratório Hugo', status: 'elegivel' },
-    { imagem: 'methodos', nome: 'Méthodos', status: 'elegivel' },
-    { imagem: 'padrao-rosa', nome: 'Padrão Medicina Diagnóstica', status: 'elegivel' },
   ],
 
   // Banco de dados das propostas (Cloud Firestore). As chaves web do Firebase são públicas por natureza;
