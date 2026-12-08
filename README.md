@@ -1,6 +1,6 @@
 # Proposta comercial · Credencial Studio
 
-Site estático, sem build, com a proposta comercial da DP Systems para o Credencial Studio 1.7.51. Endereço: <https://propostapardini.vercel.app>.
+Site estático, sem build, com a proposta comercial da DP Systems para o Credencial Studio. Endereço: <https://propostacredencial.vercel.app>.
 
 | Parte | O que mostra |
 |---|---|
