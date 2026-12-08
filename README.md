@@ -1,49 +1,69 @@
 # Proposta comercial · Credencial Studio
 
-Site estático, sem build, com a proposta comercial do Credencial Studio 1.7.51. Ele mostra:
+Site estático, sem build, com a proposta comercial do Credencial Studio 1.7.51.
 
-- a apresentação do aplicativo;
-- o catálogo de modelos com prévia de frente e verso;
-- a seleção de modelos, com o resumo e o total em reais atualizados na hora;
-- o PDF e o texto do resumo para o cliente;
-- o registro de cada proposta no Cloud Firestore.
+- **Primeira tela:** apresentação do aplicativo, valores e telas do app em abas (Cadastros, Cadastro em lote e Conferência). Cabe inteira em um notebook de 1366 × 600 sem rolar.
+- **Catálogo:** modelos com prévia de frente e verso. Os quatro do pedido inicial já vêm marcados, e o resumo mostra o total em reais na hora.
+- **Envio:** o cliente informa só o **usuário da organização** (ex.: `pedro.assis`) e o **domínio** (ex.: `grupofleury` ou `grupopardini`). Depois gera o PDF ou copia o resumo em texto. A proposta fica registrada no Cloud Firestore.
+- **Área DP Systems (`/admin`):** login com usuário e senha e lista das propostas recebidas, com o PDF de cada uma.
 
-O site não cobra, não gera Pix e não aceita contrato. A proposta segue para análise e confirmação da DP Systems.
+O site não cobra, não gera Pix e não aceita contrato. A DP Systems dá retorno em até 2 dias úteis.
 
-![Catálogo e resumo da proposta](docs/captura-desktop-modelos.png)
+![Primeira tela em 1366 × 600](docs/captura-notebook-inicio.png)
+![Catálogo e resumo em 1366 × 600](docs/captura-notebook-modelos.png)
 
 ## Antes de enviar o link ao cliente
 
-1. **Publique as regras do Firestore.** Hoje o banco está em modo de teste. Nesse modo, qualquer pessoa com a configuração do site lê e apaga as propostas. Ele também expira em 30 dias e, depois disso, o site deixa de registrar propostas. O passo a passo está na seção Firebase.
-2. **Preencha os dados comerciais em `config.js`.** Os campos são `empresa.email`, `empresa.telefone`, `empresa.razaoSocial`, `empresa.cnpj`, `condicoes.pagamento`, `condicoes.prazoEntrega` e `condicoes.validadeProposta`. Campo vazio aparece no site e no PDF como "A combinar com a DP Systems". Ao abrir o site em localhost, uma faixa amarela lista os campos que ainda faltam.
-3. **Revise a situação dos modelos.** A tabela está na seção seguinte.
-4. Gere um PDF de teste no celular e no computador.
+No [console do Firebase](https://console.firebase.google.com/project/proposta-4cec7), siga estes passos.
+
+1. **Ative o login por e-mail e senha.** Abra **Authentication → Começar → Método de login → E-mail/senha**, ative e salve.
+2. **Crie a conta da DP Systems.** Em **Authentication → Usuários → Adicionar usuário**, use:
+   - E-mail: `admin@proposta-4cec7.firebaseapp.com`
+   - Senha: a senha combinada para a área de login.
+
+   No site, quem digita o usuário `admin` entra com esse e-mail. A senha não fica no código nem no GitHub: ela existe só no Firebase.
+3. **Bloqueie novos cadastros.** Em **Authentication → Configurações → Ações do usuário**, desmarque **Ativar criação (inscrição)**. Assim ninguém cria outra conta.
+4. **Publique as regras do banco.** Abra **Firestore Database → Regras**, apague o conteúdo, cole o arquivo `firestore.rules` e clique em **Publicar**.
+   - Com as regras, o site só cria propostas e só a conta da DP Systems consegue lê-las.
+   - Sem elas, o banco fica no modo de teste, aberto a qualquer pessoa. Esse modo também expira em 30 dias e, depois disso, o site para de registrar propostas.
+5. **Teste no celular e no computador:** gere um PDF e entre na área de login.
+
+Se trocar o e-mail da conta, troque também em `config.js` (`admin.email`) e em `firestore.rules` (`ehAdmin`).
+
+## Área DP Systems
+
+Acesse `https://<seu-domínio>/admin`. Também há o botão **Entrar** no topo do site.
+
+Para entrar, use o usuário `admin` e a senha cadastrada no Firebase. A sessão termina quando a aba é fechada.
+
+A tabela mostra, da mais recente para a mais antiga:
+
+- data, código, usuário e domínio;
+- os modelos escolhidos, com os itens sob análise marcados;
+- o total.
+
+O botão **PDF** gera de novo o PDF de cada proposta.
 
 ## Situação dos modelos (1.7.51)
 
 | Situação no site | Modelos | Observação |
 |---|---|---|
 | Incluído | Hermes Pardini | Versão inicial já disponibilizada. Não entra na seleção. |
-| R$ 100,00, já marcados | Grupo Fleury · Corporativo, Fleury, Terceiro · Grupo Fleury, A+ Medicina Diagnóstica | Pedido inicial. A arte está pronta no 1.7.51, mas falta a prova em cartão físico na ZC300. O verso usa o número do cartão de acesso, que precisa estar no cadastro. |
-| Sob análise | CPC, Diagmax, Clínica Felippe Mattoso, Fertilidade, Inlab, IRN, Lafe, Vita, Serdil Weinmann, Weinmann | Arte adaptada à grade Fleury (1.7.50). Aguarda validação comercial. |
+| R$ 100,00, já marcados | Grupo Fleury · Corporativo, Fleury, Terceiro · Grupo Fleury, A+ Medicina Diagnóstica | Pedido inicial. Arte pronta no 1.7.51, ainda sem prova em cartão físico na ZC300. O verso usa o número do cartão de acesso, que precisa estar no cadastro. |
+| Sob análise | CPC, Diagmax, Clínica Felippe Mattoso, Fertilidade, Inlab, IRN, Lafe, Vita, Serdil Weinmann, Weinmann | Arte adaptada à grade Fleury (1.7.50), aguardando validação comercial. |
 | Sob análise | Bioclínico, CIP, Genesis, Marcelo Magalhães, Pretti, Hospital SAHA, São Lucas · SC, São Lucas · SP | Posição dos campos a definir. |
 | Sob análise | Campana · Pardini Express, Clínica Dr. Moacir Cunha, Retina Clinic | Só a frente tem arte. |
-| Sob análise | Diagnostika, DLE, Toxicologia Pardini, Centro de Medicina, Labclass, Pardis, Clínica Dra. Odivânia, Ecoar, IACS, Laboratório Paulo C. Azevedo, CSV, Laboratório Hugo, Méthodos, Padrão Medicina Diagnóstica | Modelos anteriores com arte pronta. O preço desta fase ainda não foi confirmado. |
+| Sob análise | Diagnostika, DLE, Toxicologia Pardini, Centro de Medicina, Labclass, Pardis, Clínica Dra. Odivânia, Ecoar, IACS, Laboratório Paulo C. Azevedo, CSV, Laboratório Hugo, Méthodos, Padrão Medicina Diagnóstica | Modelos anteriores com arte pronta; preço desta fase não confirmado. |
 
-Os itens "Sob análise" podem ser marcados pelo cliente, mas ficam fora do total e geram o aviso de orçamento complementar.
+Os itens "Sob análise" podem ser marcados. Eles ficam fora do total e geram o aviso de orçamento complementar.
 
-Para mudar a situação de um modelo, edite a lista `modelos` em `config.js`:
+Para mudar um modelo, edite a lista `modelos` em `config.js`:
 
 - **Liberar a R$ 100:** troque `status: 'analise'` por `status: 'elegivel'`.
-- **Preço próprio:** acrescente `preco: 150` ao modelo.
+- **Preço próprio:** acrescente `preco: 150`.
 - **Já vir marcado:** acrescente `marcado: true`.
-- **Mudar valores:** os preços gerais ficam em `precos.aplicativo` e `precos.arteElegivel`.
 
-Ainda faltam, para fechar a proposta:
-
-- o preço dos modelos sob análise;
-- os dados comerciais da DP Systems;
-- um arquivo de logo da DP Systems. O projeto não tem esse arquivo, por isso o topo mostra só o nome.
+Os preços gerais ficam em `precos`. O prazo de retorno fica em `condicoes.retorno`. Pagamento, prazo de entrega, validade, e-mail e telefone aparecem no site e no PDF só quando preenchidos.
 
 ## Executar localmente
 
@@ -54,63 +74,58 @@ cd "C:\Users\Pedro Morais\Documents\Projetos\proposta"
 python -m http.server 8080
 ```
 
-Depois abra <http://localhost:8080>. Em localhost o Google Analytics fica desligado e aparece a faixa de revisão. As propostas geradas em localhost também são gravadas no Firestore, com `origem` igual a `localhost:8080`.
+Abra <http://localhost:8080>. A área de login fica em <http://localhost:8080/admin.html>.
+
+Em localhost o Google Analytics fica desligado. As propostas geradas ali também são gravadas no Firestore, com `origem` igual a `localhost:8080`.
 
 ## Firebase (projeto `proposta-4cec7`)
 
-### Regras do banco (obrigatório)
+Cada proposta vira um documento na coleção `propostas`, com estes campos:
 
-1. No [console do Firebase](https://console.firebase.google.com/project/proposta-4cec7/firestore/rules), abra **Firestore Database → Regras**.
-2. Apague o conteúdo e cole o arquivo `firestore.rules`.
-3. Clique em **Publicar**.
+| Campo | Conteúdo |
+|---|---|
+| `codigo` | O mesmo código impresso no PDF. |
+| `cliente.usuario`, `cliente.dominio` | Quem pediu a proposta. |
+| `itens` | Id, nome, `situacao` e `precoUnitario` de cada modelo (`null` quando está sob análise). |
+| `valores` | Aplicativo, artes, total e quantidades. |
+| `versaoApp`, `origem`, `criadaEm` | Versão do app, endereço do site e data da gravação. |
 
-Pela linha de comando, rode `npx firebase-tools login` e depois `npx firebase-tools deploy --only firestore:rules`.
+O registro acontece quando o cliente gera o PDF ou copia o resumo. Repetir a ação com os mesmos dados não grava de novo. Se o registro falhar, o PDF continua funcionando e o site pede que o cliente envie o arquivo à DP Systems.
 
-Com essas regras, o site só pode **criar** documentos na coleção `propostas`, com os campos e tamanhos esperados. Ninguém lê, altera ou apaga propostas pelo navegador.
-
-### Ver as propostas
-
-Abra **Firestore Database → Dados → `propostas`**. Cada documento traz:
-
-- `codigo`: o mesmo código impresso no PDF;
-- `cliente`: nome, empresa, e-mail e telefone;
-- `itens`: id, nome, `situacao` e `precoUnitario` de cada modelo (`null` quando está sob análise);
-- `valores`: aplicativo, artes, total e as quantidades;
-- `versaoApp`, `origem` e `criadaEm`.
-
-O registro acontece quando o cliente gera o PDF ou copia o resumo. Se ele repetir a ação com os mesmos dados e a mesma seleção, nada é gravado de novo. Se o registro falhar, o PDF continua funcionando e o site pede que o cliente envie o arquivo à DP Systems.
-
-### Analytics e desligamento
-
-- O Google Analytics só liga fora de localhost.
-- Para desligar o Analytics: `firebase.analytics: false` em `config.js`.
-- Para desligar todo o Firebase: `firebase.ativo: false`. O PDF e o texto continuam funcionando.
-
-### Chave da API
-
-A `apiKey` do Firebase web é pública por natureza; quem protege os dados são as regras. Se quiser, restrinja a chave do navegador ao domínio da Vercel em **Google Cloud Console → APIs e serviços → Credenciais**. Se fizer isso, inclua também `localhost` para continuar testando.
+- **Desligar o Analytics:** `firebase.analytics: false`.
+- **Desligar todo o Firebase:** `firebase.ativo: false`. O PDF e o texto continuam funcionando, mas a área de login fica sem dados.
+- **Chave da API:** a `apiKey` do Firebase web é pública por natureza; quem protege os dados são as regras e o login.
 
 ## Publicar na Vercel
 
-1. Na Vercel, escolha **Add New → Project** e importe `MoraisPedroo/proposta`.
-2. Em **Framework Preset**, escolha **Other**. Deixe Build Command e Output Directory em branco.
-3. Clique em **Deploy**.
+O projeto já está ligado à Vercel. Cada push na branch `main` publica de novo. O `vercel.json` faz três coisas:
 
-Cada push na branch `main` publica de novo. O `vercel.json` envia `X-Robots-Tag: noindex`, e o `robots.txt` bloqueia buscadores. Assim, o link só chega a quem o recebe.
+- libera `/admin` sem o `.html`;
+- envia `X-Robots-Tag: noindex`;
+- guarda as imagens em cache por uma hora.
+
+O `robots.txt` bloqueia buscadores.
 
 ## Arquivos
 
 | Arquivo | Conteúdo |
 |---|---|
-| `config.js` | Preços, modelos e situação de cada um, dados da empresa, condições e Firebase. É o único arquivo a editar no dia a dia. |
-| `index.html`, `styles.css` | Página. Funciona no celular e no computador. |
-| `app.js` | Catálogo, filtros, busca, seleção, resumo, validação do formulário e texto da proposta. |
-| `pdf.js` | PDF do resumo. Usa o jsPDF 2.5.1 do cdnjs, carregado só quando o cliente pede o PDF. |
-| `firebase.js` | Gravação no Firestore e Analytics. Usa o SDK 10.12.2, carregado sob demanda. |
+| `config.js` | Preços, modelos, condições, exemplos do formulário, conta da área de login e Firebase. É o único arquivo a editar no dia a dia. |
+| `index.html`, `styles.css` | Página da proposta. Funciona no celular e no computador. |
+| `app.js` | Catálogo, filtros, busca, seleção, resumo, formulário e texto da proposta. |
+| `admin.html`, `admin.js` | Área DP Systems: login e lista de propostas. |
+| `comum.js` | Funções usadas pela página, pelo PDF e pela área de login. |
+| `pdf.js` | PDF da proposta. Usa o jsPDF 2.5.1 do cdnjs, carregado só quando alguém pede o PDF. |
+| `firebase.js` | Firestore, login e Analytics. Usa o SDK 10.12.2, carregado sob demanda. |
 | `firestore.rules`, `firebase.json`, `.firebaserc` | Regras do banco e configuração da CLI do Firebase. |
-| `assets/modelos/` | Prévias de 380 × 602 px geradas pelo Credencial Studio 1.7.51 (`Core.Render`), com pessoa e foto fictícias. Não há dados reais. |
-| `assets/telas/` | Telas do aplicativo 1.7.51 com a base de demonstração fictícia. |
+| `assets/modelos/` | Prévias de 380 × 602 px geradas pelo Credencial Studio 1.7.51 (`Core.Render`). |
+| `assets/telas/` | Telas do aplicativo 1.7.51 com a base de demonstração. |
 | `docs/` | Capturas do site. Não são publicadas na Vercel. |
-| `vercel.json`, `robots.txt`, `.vercelignore` | Publicação sem indexação. |
 
-Para trocar a prévia de um modelo, substitua `assets/modelos/<imagem>-frente.webp` e `-verso.webp` mantendo 380 × 602 px. Gere a imagem pelo aplicativo, com dados fictícios.
+As pessoas das prévias e das telas são fictícias. As fotos de "Ana Beatriz Moreira" e "Carlos Eduardo Nunes" foram criadas no Gemini e não representam pessoas reais.
+
+Para trocar a prévia de um modelo, siga estes passos:
+
+1. Gere a imagem pelo aplicativo, com dados fictícios.
+2. Substitua `assets/modelos/<imagem>-frente.webp` e `-verso.webp`, mantendo 380 × 602 px.
+3. Mude `VERSAO_IMAGENS` em `app.js`, para o navegador buscar a imagem nova.

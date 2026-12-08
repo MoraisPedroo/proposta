@@ -1,13 +1,14 @@
 import { CONFIG } from './config.js';
+import { moeda, espacos, siteCurto, condicoes } from './comum.js';
 import { gerarPdf } from './pdf.js';
 
-// ---------------------------------------------------------------- valores
-const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
-export const moeda = (centavos) => brl.format(centavos / 100);
+// Troque quando substituir imagens em assets/, para o navegador buscar a versão nova.
+const VERSAO_IMAGENS = '20261208';
 const emCentavos = (reais) => Math.round(Number(reais) * 100);
 const LOCAL = ['localhost', '127.0.0.1', '[::1]', ''].includes(location.hostname);
 const CHAVE_SELECAO = 'proposta-credencial-studio:selecao';
-const A_COMBINAR = `A combinar com a ${CONFIG.empresa.nome}`;
+const RE_USUARIO = /^[a-z0-9][a-z0-9._-]{1,59}$/;
+const RE_DOMINIO = /^[a-z0-9][a-z0-9.-]{1,59}$/;
 
 // Catálogo sem repetições: um id aparece uma vez, mesmo que o config o repita.
 const vistos = new Set();
@@ -42,50 +43,43 @@ function el(tag, atributos = {}, ...filhos) {
   return no;
 }
 const $ = (sel) => document.querySelector(sel);
-const semAcento = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-const imagem = (m, face) => `assets/modelos/${m.imagem}-${face}.webp`;
+const semAcento = (t) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const imagemUrl = (m, face) => `assets/modelos/${m.imagem}-${face}.webp?v=${VERSAO_IMAGENS}`;
+const telaUrl = (nome) => `assets/telas/${nome}.webp?v=${VERSAO_IMAGENS}`;
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
 // ---------------------------------------------------------------- textos vindos do config
 function preencherTextos() {
-  const site = CONFIG.empresa.site || '';
-  const textos = {
-    versaoApp: CONFIG.versaoApp,
-    empresa: CONFIG.empresa.nome,
-    site: site.replace(/^https?:\/\//, '').replace(/\/$/, ''),
-  };
+  const textos = { versaoApp: CONFIG.versaoApp, empresa: CONFIG.empresa.nome, site: siteCurto() };
   document.querySelectorAll('[data-texto]').forEach((n) => { n.textContent = textos[n.dataset.texto] ?? ''; });
-  document.querySelectorAll('[data-valor]').forEach((n) => {
-    n.textContent = moeda(emCentavos(CONFIG.precos[n.dataset.valor]));
+  document.querySelectorAll('[data-valor]').forEach((n) => { n.textContent = moeda(emCentavos(CONFIG.precos[n.dataset.valor])); });
+  document.querySelectorAll('[data-link="site"]').forEach((n) => {
+    if (CONFIG.empresa.site) n.href = CONFIG.empresa.site; else n.removeAttribute('href');
   });
-  document.querySelectorAll('[data-link="site"]').forEach((n) => { if (site) n.href = site; else n.removeAttribute('href'); });
 
   const legal = [CONFIG.empresa.razaoSocial, CONFIG.empresa.cnpj && `CNPJ ${CONFIG.empresa.cnpj}`].filter(Boolean).join(' · ');
   $('#rodape-legal').textContent = legal ? `· ${legal}` : '';
-
-  const contato = [CONFIG.empresa.email, CONFIG.empresa.telefone].filter(Boolean).join(' · ');
-  const condicoes = [
-    ['Pagamento', CONFIG.condicoes.pagamento],
-    ['Prazo de entrega', CONFIG.condicoes.prazoEntrega],
-    ['Validade da proposta', CONFIG.condicoes.validadeProposta],
-    ['Contato', contato],
-  ];
-  $('#condicoes-lista').replaceChildren(...condicoes.flatMap(([rotulo, valor]) => [el('dt', {}, rotulo), el('dd', {}, valor || A_COMBINAR)]));
-
+  $('#condicoes-lista').replaceChildren(...condicoes().flatMap(([rotulo, valor]) => [el('dt', {}, rotulo), el('dd', {}, valor)]));
+  $('#condicoes').hidden = condicoes().length === 0;
   if (!(CONFIG.firebase.ativo && CONFIG.firebase.analytics)) $('#aviso-analytics').hidden = true;
 
-  if (LOCAL) {
-    const faltam = [
-      ['e-mail', CONFIG.empresa.email], ['telefone', CONFIG.empresa.telefone], ['razão social', CONFIG.empresa.razaoSocial],
-      ['CNPJ', CONFIG.empresa.cnpj], ['condições de pagamento', CONFIG.condicoes.pagamento],
-      ['prazo de entrega', CONFIG.condicoes.prazoEntrega], ['validade da proposta', CONFIG.condicoes.validadeProposta],
-    ].filter(([, v]) => !v).map(([n]) => n);
-    if (faltam.length) {
-      const aviso = $('#aviso-revisao');
-      aviso.textContent = `Revisão local: preencha em config.js — ${faltam.join(', ')}. Enquanto estiverem vazios, aparecem como “${A_COMBINAR}”.`;
-      aviso.hidden = false;
-    }
-  }
+  const { exemploUsuario, dominios } = CONFIG.solicitante;
+  $('#dominios').replaceChildren(...dominios.map((d) => el('option', { value: d })));
+  const form = $('#formulario');
+  form.elements.usuario.placeholder = exemploUsuario;
+  form.elements.dominio.placeholder = dominios[0] || 'empresa';
+}
+
+// ---------------------------------------------------------------- telas do aplicativo (primeira tela)
+function iniciarVitrine() {
+  const img = $('#vitrine-img');
+  const abas = [...document.querySelectorAll('.vitrine__abas [role="tab"]')];
+  abas.forEach((aba) => aba.addEventListener('click', () => {
+    abas.forEach((a) => a.setAttribute('aria-selected', String(a === aba)));
+    img.src = telaUrl(aba.dataset.tela);
+    img.alt = aba.dataset.alt;
+  }));
+  addEventListener('load', () => abas.slice(1).forEach((a) => { new Image().src = telaUrl(a.dataset.tela); }));
 }
 
 // ---------------------------------------------------------------- catálogo
@@ -97,30 +91,43 @@ function selo(m) {
 
 function cartao(m) {
   const artigo = el('article', { class: 'modelo', 'data-id': m.id, 'data-status': m.status });
-  const foto = el('img', { src: imagem(m, 'frente'), alt: `Frente do crachá ${m.nome}`, loading: 'lazy', width: 380, height: 602 });
+  let face = 'frente';
+  const previa = el('div', { class: 'modelo__previa' });
+  const foto = el('img', { src: imagemUrl(m, face), alt: `Frente do crachá ${m.nome}`, loading: 'lazy', decoding: 'async', width: 380, height: 602 });
+  foto.addEventListener('load', () => { previa.classList.remove('is-sem-imagem'); delete foto.dataset.tentativa; });
+  foto.addEventListener('error', () => {
+    // Uma nova tentativa sem cache; se falhar de novo, mostra "Prévia indisponível" em vez da imagem quebrada.
+    if (!foto.dataset.tentativa) { foto.dataset.tentativa = '1'; foto.src = `${imagemUrl(m, face)}&r=${Date.now()}`; }
+    else previa.classList.add('is-sem-imagem');
+  });
+
   const faces = el('div', { class: 'modelo__faces', role: 'group', 'aria-label': `Face do crachá ${m.nome}` });
-  const botaoFace = (face, rotulo) => {
-    const botao = el('button', { type: 'button', 'aria-pressed': String(face === 'frente') }, rotulo);
+  const botaoFace = (qual, rotulo) => {
+    const botao = el('button', { type: 'button', 'aria-pressed': String(qual === 'frente') }, rotulo);
     botao.addEventListener('click', () => {
-      foto.src = imagem(m, face);
+      face = qual;
+      delete foto.dataset.tentativa;
+      foto.src = imagemUrl(m, qual);
       foto.alt = `${rotulo} do crachá ${m.nome}`;
       faces.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === botao)));
     });
     return botao;
   };
   faces.append(botaoFace('frente', 'Frente'), botaoFace('verso', 'Verso'));
+  previa.append(foto, faces);
+
   const info = el('div', { class: 'modelo__info' },
     el('h3', {}, m.nome),
     el('div', { class: 'selos' }, selo(m), m.destaque ? el('span', { class: 'selo selo--destaque' }, m.destaque) : null),
     m.nota ? el('p', { class: 'modelo__nota' }, m.nota) : null);
-  artigo.append(el('div', { class: 'modelo__previa' }, foto, faces), info);
+  artigo.append(previa, info);
 
   if (m.status === 'incluido') {
     artigo.append(el('div', { class: 'modelo__incluido' }, 'Já disponibilizado'));
   } else {
     const caixa = el('input', { type: 'checkbox', id: `sel-${m.id}`, value: m.id });
     caixa.addEventListener('change', () => alternar(m.id, caixa.checked));
-    artigo.append(el('label', { class: 'modelo__escolher', for: `sel-${m.id}` }, caixa, el('span', {}, 'Incluir na proposta')));
+    artigo.append(el('label', { class: 'modelo__escolher', for: `sel-${m.id}` }, caixa, el('span', {}, 'Selecionar')));
   }
   return artigo;
 }
@@ -159,7 +166,7 @@ function atualizar() {
     const caixa = artigo.querySelector('input[type="checkbox"]');
     if (caixa) {
       caixa.checked = marcado;
-      caixa.nextElementSibling.textContent = marcado ? 'Incluído na proposta' : 'Incluir na proposta';
+      caixa.nextElementSibling.textContent = marcado ? 'Selecionado' : 'Selecionar';
     }
   });
   renderResumo();
@@ -171,7 +178,7 @@ function renderResumo() {
   const n = c.escolhidos.length;
   $('#contagem').textContent = n === 0
     ? 'Nenhum modelo adicional selecionado.'
-    : `${plural(n, 'modelo selecionado', 'modelos selecionados')}: ${plural(c.comPreco.length, 'com preço', 'com preço')}` +
+    : `${plural(n, 'modelo selecionado', 'modelos selecionados')}: ${c.comPreco.length} com preço` +
       (c.emAnalise.length ? ` e ${c.emAnalise.length} sob análise.` : '.');
 
   const itens = c.escolhidos.map((m) => {
@@ -186,7 +193,6 @@ function renderResumo() {
 
   $('#valores').replaceChildren(
     el('dt', {}, 'Aplicativo (cobrança única)'), el('dd', {}, moeda(c.aplicativo)),
-    el('dt', {}, 'Modelo Hermes Pardini'), el('dd', {}, 'Incluído'),
     el('dt', {}, `Modelos com preço (${c.comPreco.length})`), el('dd', {}, moeda(c.artes)),
     el('dt', { class: 'total' }, 'Total'), el('dd', { class: 'total', id: 'total' }, moeda(c.total)));
 
@@ -211,26 +217,32 @@ function carregarSelecao() {
 }
 
 // ---------------------------------------------------------------- proposta
-function validarCliente() {
+function lerSolicitante() {
   const form = $('#formulario');
-  const ler = (nome) => form.elements[nome].value.trim();
-  const dados = { nome: ler('nome'), empresa: ler('empresa'), email: ler('email'), telefone: ler('telefone') };
-  const erros = [];
-  const marcar = (campo, ok, texto) => {
-    form.elements[campo].setAttribute('aria-invalid', String(!ok));
-    if (!ok) erros.push([campo, texto]);
-  };
-  marcar('nome', dados.nome.length >= 2, 'nome');
-  marcar('empresa', dados.empresa.length >= 1, 'empresa');
-  marcar('email', /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(dados.email), 'e-mail válido');
-  const digitos = dados.telefone.replace(/\D/g, '');
-  marcar('telefone', digitos.length >= 10 && digitos.length <= 13, 'telefone com DDD');
-  if (erros.length) {
-    mensagem(`Preencha ${erros.map(([, t]) => t).join(', ')}.`, 'erro');
-    form.elements[erros[0][0]].focus();
-    return null;
+  let usuario = semAcento(form.elements.usuario.value.trim());
+  let dominio = semAcento(form.elements.dominio.value.trim()).replace(/^@/, '');
+  if (usuario.includes('@')) {            // digitou o e-mail inteiro no campo de usuário
+    const [local, resto = ''] = usuario.split('@');
+    usuario = local;
+    if (!dominio && resto) dominio = resto.split('.')[0];
   }
-  return dados;
+  form.elements.usuario.value = usuario;
+  form.elements.dominio.value = dominio;
+  const okUsuario = RE_USUARIO.test(usuario);
+  const okDominio = RE_DOMINIO.test(dominio);
+  form.elements.usuario.setAttribute('aria-invalid', String(!okUsuario));
+  form.elements.dominio.setAttribute('aria-invalid', String(!okDominio));
+  if (okUsuario && okDominio) return { usuario, dominio };
+
+  const { exemploUsuario, dominios } = CONFIG.solicitante;
+  const exDominio = dominios[0] || 'empresa';
+  mensagem(
+    !okUsuario && !okDominio ? `Informe seu usuário (ex.: ${exemploUsuario}) e o domínio (ex.: ${exDominio}).`
+      : !okUsuario ? `Informe seu usuário da organização (ex.: ${exemploUsuario}).`
+        : `Informe o domínio da organização (ex.: ${exDominio}).`,
+    'erro');
+  (okUsuario ? form.elements.dominio : form.elements.usuario).focus();
+  return null;
 }
 
 function novoCodigo(data) {
@@ -257,15 +269,14 @@ export function montarProposta(cliente) {
 }
 
 export function textoResumo(p) {
+  const site = siteCurto();
   const linhas = [
     `PROPOSTA COMERCIAL — CREDENCIAL STUDIO ${CONFIG.versaoApp}`,
-    `${CONFIG.empresa.nome}${CONFIG.empresa.site ? ' · ' + CONFIG.empresa.site.replace(/^https?:\/\//, '') : ''}`,
+    `${CONFIG.empresa.nome}${site ? ` · ${site}` : ''}`,
     `Código: ${p.codigo} · Data: ${p.data.toLocaleDateString('pt-BR')}`,
     '',
-    `Cliente: ${p.cliente.nome}`,
-    `Empresa: ${p.cliente.empresa}`,
-    `E-mail: ${p.cliente.email}`,
-    `Telefone: ${p.cliente.telefone}`,
+    `Solicitante: ${p.cliente.usuario}`,
+    `Domínio: ${p.cliente.dominio}`,
     '',
     `Aplicativo Credencial Studio (cobrança única): ${moeda(p.valores.aplicativo)}`,
     'Modelo Hermes Pardini: incluído (já disponibilizado)',
@@ -282,19 +293,15 @@ export function textoResumo(p) {
     const n = p.valores.sobAnalise;
     linhas.push(`Atenção: o total não inclui ${plural(n, 'modelo sob análise', 'modelos sob análise')}, que ${n === 1 ? 'depende' : 'dependem'} de orçamento complementar.`);
   }
-  linhas.push(
-    '',
-    `Pagamento: ${CONFIG.condicoes.pagamento || A_COMBINAR}`,
-    `Prazo de entrega: ${CONFIG.condicoes.prazoEntrega || A_COMBINAR}`,
-    `Validade da proposta: ${CONFIG.condicoes.validadeProposta || A_COMBINAR}`,
-    '',
-    `Proposta para análise e confirmação da ${CONFIG.empresa.nome}. Não é contrato, cobrança nem aceite.`);
-  return linhas.join('\n').replace(/\u00a0/g, ' ');
+  const cond = condicoes();
+  if (cond.length) linhas.push('', ...cond.map(([rotulo, valor]) => `${rotulo}: ${valor}`));
+  linhas.push('', `Proposta para análise e confirmação da ${CONFIG.empresa.nome}. Não é contrato, cobrança nem aceite.`);
+  return espacos(linhas.join('\n'));
 }
 
 function nomeArquivo(p) {
-  const empresa = semAcento(p.cliente.empresa).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'cliente';
-  return `Proposta-Credencial-Studio-${empresa}-${p.codigo}.pdf`;
+  const dominio = semAcento(p.cliente.dominio).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'cliente';
+  return `Proposta-Credencial-Studio-${dominio}-${p.codigo}.pdf`;
 }
 
 // ---------------------------------------------------------------- registro no Firebase
@@ -302,7 +309,7 @@ function documentoFirestore(p) {
   const reais = (c) => (c === null ? null : c / 100);
   return {
     codigo: p.codigo,
-    cliente: { ...p.cliente },
+    cliente: { usuario: p.cliente.usuario, dominio: p.cliente.dominio },
     itens: p.itens.map((i) => ({ id: i.id, nome: i.nome, situacao: i.situacao, precoUnitario: reais(i.precoCentavos) })),
     valores: {
       aplicativo: reais(p.valores.aplicativo), artes: reais(p.valores.artes), total: reais(p.valores.total),
@@ -319,17 +326,18 @@ const comPrazo = (promessa, ms) => Promise.race([
 ]);
 
 async function registrar(p, prefixo) {
-  if (!CONFIG.firebase.ativo) { mensagem(prefixo, 'ok'); return; }
-  if (estado.registrado === p.codigo) { mensagem(`${prefixo} Proposta ${p.codigo} já registrada.`, 'ok'); return; }
+  const retorno = CONFIG.condicoes.retorno ? ` ${CONFIG.condicoes.retorno}` : '';
+  if (!CONFIG.firebase.ativo) { mensagem(`${prefixo}${retorno}`, 'ok'); return; }
+  if (estado.registrado === p.codigo) { mensagem(`${prefixo} A proposta ${p.codigo} já estava registrada.${retorno}`, 'ok'); return; }
   try {
     const { registrarProposta } = await import('./firebase.js');
     await comPrazo(registrarProposta(documentoFirestore(p)), 12000);
     estado.registrado = p.codigo;
-    mensagem(`${prefixo} Proposta registrada com o código ${p.codigo}. A ${CONFIG.empresa.nome} vai analisar e confirmar com você.`, 'ok');
+    mensagem(`${prefixo} Proposta ${p.codigo} registrada.${retorno}`, 'ok');
   } catch (erro) {
     console.warn('Registro da proposta não confirmado:', erro);
     const contato = CONFIG.empresa.email ? ` para ${CONFIG.empresa.email}` : '';
-    mensagem(`${prefixo} Não foi possível registrar a proposta online agora; envie o PDF${contato} à ${CONFIG.empresa.nome}.`, 'erro');
+    mensagem(`${prefixo} Não foi possível registrar a proposta online agora. Envie o PDF${contato} à ${CONFIG.empresa.nome}.`, 'erro');
   }
 }
 
@@ -352,30 +360,37 @@ async function copiarTexto(texto) {
 }
 
 async function executar(acao) {
-  const cliente = validarCliente();
+  const cliente = lerSolicitante();
   if (!cliente) return;
-  const p = montarProposta(cliente);
-  if (acao === 'pdf') {
-    mensagem('Gerando o PDF…');
-    try {
-      const doc = await gerarPdf(p, CONFIG);
-      doc.save(nomeArquivo(p));
-    } catch (erro) {
-      console.error(erro);
-      mensagem('Não foi possível gerar o PDF. Use “Copiar resumo em texto” e tente de novo mais tarde.', 'erro');
-      return;
+  const botoes = document.querySelectorAll('.resumo__botoes .botao');
+  botoes.forEach((b) => { b.disabled = true; });
+  try {
+    const p = montarProposta(cliente);
+    if (acao === 'pdf') {
+      mensagem('Gerando o PDF…');
+      try {
+        const doc = await gerarPdf(p);
+        doc.save(nomeArquivo(p));
+      } catch (erro) {
+        console.error(erro);
+        mensagem('Não foi possível gerar o PDF. Use “Copiar resumo” e tente de novo mais tarde.', 'erro');
+        return;
+      }
+      await registrar(p, 'PDF gerado.');
+    } else {
+      const ok = await copiarTexto(textoResumo(p));
+      if (!ok) { mensagem('Não foi possível copiar automaticamente. Gere o PDF da proposta.', 'erro'); return; }
+      await registrar(p, 'Resumo copiado.');
     }
-    await registrar(p, 'PDF gerado.');
-  } else {
-    const ok = await copiarTexto(textoResumo(p));
-    if (!ok) { mensagem('Não foi possível copiar automaticamente. Gere o PDF da proposta.', 'erro'); return; }
-    await registrar(p, 'Resumo copiado.');
+  } finally {
+    botoes.forEach((b) => { b.disabled = false; });
   }
 }
 
 // ---------------------------------------------------------------- início
 function iniciar() {
   preencherTextos();
+  iniciarVitrine();
   montarCatalogo();
   carregarSelecao();
   atualizar();
@@ -401,9 +416,9 @@ function iniciar() {
   if (LOCAL) {
     // Apoio aos testes locais.
     window.__proposta = {
-      calcular, montarProposta, textoResumo, estado, CONFIG,
+      calcular, montarProposta, textoResumo, estado, CONFIG, lerSolicitante,
       selecionar: (ids) => { estado.selecionados.clear(); ids.forEach((id) => alternar(id, true)); atualizar(); },
-      pdf: (p) => gerarPdf(p, CONFIG),
+      pdf: (p) => gerarPdf(p),
     };
   }
 }

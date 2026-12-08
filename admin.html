@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0F172A">
+<title>Propostas recebidas · Credencial Studio</title>
+<link rel="icon" href="assets/icone.png">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="admin.js"></script>
+</head>
+<body class="admin">
+<header class="topo">
+  <a class="topo__marca" href="./">
+    <img src="assets/icone.png" alt="" width="36" height="36">
+    <span><strong>Credencial Studio</strong><span>Área DP Systems</span></span>
+  </a>
+  <nav class="topo__acoes" aria-label="Atalhos">
+    <a class="topo__link" href="./">Voltar à proposta</a>
+  </nav>
+</header>
+
+<main>
+  <section class="secao admin__login" id="login" aria-labelledby="login-titulo">
+    <h1 id="login-titulo">Entrar</h1>
+    <p>Acesso da DP Systems às propostas recebidas.</p>
+    <form class="admin__form" id="form-login" novalidate>
+      <label>Usuário<input name="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+      <label>Senha<input name="senha" type="password" autocomplete="current-password" required></label>
+      <button class="botao botao--primario" type="submit">Entrar</button>
+      <p class="mensagem" id="login-mensagem" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section class="secao" id="painel" aria-labelledby="painel-titulo" hidden>
+    <div class="admin__topo">
+      <div>
+        <h1 id="painel-titulo">Propostas recebidas</h1>
+        <p id="painel-resumo" aria-live="polite">Carregando…</p>
+      </div>
+      <div class="acoes">
+        <button type="button" class="botao" id="atualizar">Atualizar</button>
+        <button type="button" class="botao" id="sair">Sair</button>
+      </div>
+    </div>
+    <div class="tabela-wrap">
+      <table class="tabela">
+        <thead>
+          <tr><th>Data</th><th>Código</th><th>Usuário</th><th>Domínio</th><th>Modelos</th><th class="num">Total</th><th><span class="visualmente-oculto">PDF</span></th></tr>
+        </thead>
+        <tbody id="linhas"></tbody>
+      </table>
+    </div>
+    <p class="mensagem" id="painel-mensagem" role="status" aria-live="polite"></p>
+  </section>
+</main>
+</body>
+</html>

@@ -1,8 +1,10 @@
 rules_version = '2';
 
 // Regras do Cloud Firestore do site de proposta do Credencial Studio.
-// O navegador so pode CRIAR documentos em "propostas", com os campos e tamanhos esperados.
-// Ninguem le, altera ou apaga propostas pelo site; a consulta e feita no console do Firebase.
+// - O site so pode CRIAR documentos em "propostas", com os campos e tamanhos esperados.
+// - So a conta da DP Systems (Firebase Authentication, e-mail abaixo) le as propostas.
+// - Ninguem altera nem apaga propostas pelo navegador.
+// Se trocar o e-mail da conta, troque aqui e em config.js (admin.email).
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -10,15 +12,12 @@ service cloud.firestore {
       return valor is string && valor.size() > 0 && valor.size() <= maximo;
     }
 
-    function clienteValido(c) {
+    function solicitanteValido(c) {
       return c is map
-        && c.keys().hasAll(['nome', 'empresa', 'email', 'telefone'])
-        && c.keys().hasOnly(['nome', 'empresa', 'email', 'telefone'])
-        && textoAte(c.nome, 100)
-        && textoAte(c.empresa, 120)
-        && textoAte(c.email, 120)
-        && c.email.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$')
-        && textoAte(c.telefone, 30);
+        && c.keys().hasAll(['usuario', 'dominio'])
+        && c.keys().hasOnly(['usuario', 'dominio'])
+        && c.usuario is string && c.usuario.matches('^[a-z0-9][a-z0-9._-]{1,59}$')
+        && c.dominio is string && c.dominio.matches('^[a-z0-9][a-z0-9.-]{1,59}$');
     }
 
     function valoresValidos(v, quantidadeItens) {
@@ -34,18 +33,24 @@ service cloud.firestore {
         && v.quantidadeComPreco + v.quantidadeSobAnalise == v.quantidadeArtes;
     }
 
+    function ehAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'admin@proposta-4cec7.firebaseapp.com';
+    }
+
     match /propostas/{proposta} {
       allow create: if request.resource.data.keys().hasAll(['codigo', 'cliente', 'itens', 'valores', 'versaoApp', 'origem', 'criadaEm'])
         && request.resource.data.keys().hasOnly(['codigo', 'cliente', 'itens', 'valores', 'versaoApp', 'origem', 'criadaEm'])
         && textoAte(request.resource.data.codigo, 40)
-        && clienteValido(request.resource.data.cliente)
+        && solicitanteValido(request.resource.data.cliente)
         && request.resource.data.itens is list
         && request.resource.data.itens.size() <= 80
         && valoresValidos(request.resource.data.valores, request.resource.data.itens.size())
         && textoAte(request.resource.data.versaoApp, 20)
         && textoAte(request.resource.data.origem, 120)
         && request.resource.data.criadaEm == request.time;
-      allow read, update, delete: if false;
+      allow read: if ehAdmin();
+      allow update, delete: if false;
     }
   }
 }

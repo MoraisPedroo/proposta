@@ -1,6 +1,6 @@
 // =====================================================================================
 // CONFIGURAÇÃO DA PROPOSTA — edite somente este arquivo.
-// Preços, lista de modelos, situação de cada modelo, dados da empresa e Firebase.
+// Preços, lista de modelos, situação de cada modelo, dados da empresa, condições e Firebase.
 // =====================================================================================
 
 export const CONFIG = {
@@ -9,18 +9,32 @@ export const CONFIG = {
   empresa: {
     nome: 'DP Systems',
     site: 'https://www.dpsystemsbrasil.com.br',
-    // PREENCHER antes de enviar ao cliente. Campo vazio aparece como "A combinar".
+    // Opcionais: aparecem no rodapé, nas condições e no PDF só quando preenchidos.
     razaoSocial: '',
     cnpj: '',
     email: '',
     telefone: '',
   },
 
-  // PREENCHER. Texto livre; vazio aparece como "A combinar com a DP Systems".
   condicoes: {
+    retorno: 'A DP Systems dá retorno em até 2 dias úteis.',
+    // Opcionais: aparecem só quando preenchidos.
     pagamento: '',
     prazoEntrega: '',
     validadeProposta: '',
+  },
+
+  // Quem pede a proposta informa o usuário da organização e o domínio.
+  solicitante: {
+    exemploUsuario: 'pedro.assis',
+    dominios: ['grupofleury', 'grupopardini'],   // sugestões; o cliente pode digitar outro
+  },
+
+  // Área de login (admin.html). A senha NÃO fica no site: ela é a da conta criada no
+  // Firebase Authentication com o e-mail abaixo. O mesmo e-mail está em firestore.rules.
+  admin: {
+    usuario: 'admin',
+    email: 'admin@proposta-4cec7.firebaseapp.com',
   },
 
   precos: {

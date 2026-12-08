@@ -1,4 +1,7 @@
-// Gera o PDF do resumo da proposta com o jsPDF (carregado só quando o cliente pede o PDF).
+// Gera o PDF do resumo da proposta com o jsPDF (carregado só quando alguém pede o PDF).
+import { CONFIG } from './config.js';
+import { moeda as moedaBr, espacos, siteCurto, condicoes } from './comum.js';
+
 const JSPDF_URL = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
 
 function carregarJsPdf() {
@@ -13,8 +16,7 @@ function carregarJsPdf() {
   });
 }
 
-const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
-const moeda = (centavos) => brl.format(centavos / 100).replace(/\u00a0/g, ' ');
+const moeda = (centavos) => espacos(moedaBr(centavos));
 
 const COR = {
   tinta: [15, 23, 42], tinta2: [51, 65, 85], tinta3: [100, 116, 139],
@@ -25,7 +27,7 @@ const COR = {
 const FATOR_LINHA = 1.25;
 const alturaLinha = (tamanho) => (tamanho * FATOR_LINHA * 25.4) / 72;   // mm por linha
 
-export async function gerarPdf(p, CONFIG) {
+export async function gerarPdf(p) {
   const JsPDF = await carregarJsPdf();
   const doc = new JsPDF({ unit: 'mm', format: 'a4', compress: true });
   doc.setLineHeightFactor(FATOR_LINHA);
@@ -37,7 +39,7 @@ export async function gerarPdf(p, CONFIG) {
 
   const cor = (c) => doc.setTextColor(c[0], c[1], c[2]);
   const fonte = (tamanho, estilo = 'normal') => { tamanhoAtual = tamanho; doc.setFont('helvetica', estilo); doc.setFontSize(tamanho); };
-  const linhas = (texto, largura) => doc.splitTextToSize(String(texto).replace(/\u00a0/g, ' '), largura);
+  const linhas = (texto, largura) => doc.splitTextToSize(espacos(texto), largura);
   const garantir = (altura) => { if (y + altura > LIMITE) { doc.addPage(); y = 20; return true; } return false; };
   // Escreve um bloco de texto e avança y pela altura real das linhas.
   const bloco = (texto, x, largura, depois = 0) => {
@@ -46,8 +48,7 @@ export async function gerarPdf(p, CONFIG) {
     y += ls.length * alturaLinha(tamanhoAtual) + depois;
   };
   const empresa = CONFIG.empresa.nome;
-  const site = (CONFIG.empresa.site || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
-  const aCombinar = `A combinar com a ${empresa}`;
+  const site = siteCurto();
 
   // Cabeçalho
   doc.setFillColor(...COR.tinta); doc.rect(0, 0, 210, 30, 'F');
@@ -62,12 +63,10 @@ export async function gerarPdf(p, CONFIG) {
   doc.text(`Código ${p.codigo}   ·   ${p.data.toLocaleDateString('pt-BR')}`, M, y);
   y += 8;
 
-  // Cliente
-  fonte(8, 'bold'); cor(COR.tinta3); doc.text('PARA', M, y); y += 5;
-  fonte(12, 'bold'); cor(COR.tinta); bloco(p.cliente.nome, M, LARGURA, 0.4);
-  fonte(10); cor(COR.tinta2);
-  bloco(p.cliente.empresa, M, LARGURA);
-  bloco(`${p.cliente.email}   ·   ${p.cliente.telefone}`, M, LARGURA, 4);
+  // Solicitante
+  fonte(8, 'bold'); cor(COR.tinta3); doc.text('SOLICITANTE', M, y); y += 5;
+  fonte(12, 'bold'); cor(COR.tinta); bloco(p.cliente.usuario, M, LARGURA, 0.4);
+  fonte(10); cor(COR.tinta2); bloco(`Domínio: ${p.cliente.dominio}`, M, LARGURA, 4);
 
   // Apresentação
   fonte(10); cor(COR.tinta2);
@@ -125,6 +124,7 @@ export async function gerarPdf(p, CONFIG) {
   }
 
   const secao = (titulo, paragrafos) => {
+    if (!paragrafos.length) return;
     garantir(14);
     y += 2.5;
     fonte(11, 'bold'); cor(COR.tinta); doc.text(titulo, M, y); y += 5.5;
@@ -137,13 +137,7 @@ export async function gerarPdf(p, CONFIG) {
     }
   };
 
-  const contato = [CONFIG.empresa.email, CONFIG.empresa.telefone].filter(Boolean).join(' · ');
-  secao('Condições', [
-    `Pagamento: ${CONFIG.condicoes.pagamento || aCombinar}`,
-    `Prazo de entrega: ${CONFIG.condicoes.prazoEntrega || aCombinar}`,
-    `Validade da proposta: ${CONFIG.condicoes.validadeProposta || aCombinar}`,
-    `Contato: ${contato || aCombinar}`,
-  ]);
+  secao('Condições', condicoes().map(([rotulo, valor]) => `${rotulo}: ${valor}`));
   secao('Incluído no aplicativo', [
     '- Cadastro individual, com busca por nome, crachá ou função.',
     '- Cadastro em lote: linhas coladas do Excel, conferidas antes de salvar.',
