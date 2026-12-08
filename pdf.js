@@ -3,7 +3,6 @@ import { CONFIG } from './config.js';
 import { moeda as moedaBr, espacos, siteCurto } from './comum.js';
 
 const JSPDF_URL = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
-const miniaturas = new Map();
 
 function carregarJsPdf() {
   if (window.jspdf && window.jspdf.jsPDF) return Promise.resolve(window.jspdf.jsPDF);
@@ -16,32 +15,6 @@ function carregarJsPdf() {
     script.onerror = () => rejeitar(new Error('Não foi possível carregar o gerador de PDF.'));
     document.head.append(script);
   });
-}
-
-// A prévia é convertida para JPEG pequeno: jsPDF não depende do suporte a WebP.
-function miniaturaDoModelo(item) {
-  const modelo = CONFIG.modelos.find((m) => (m.id || m.imagem) === item.id || m.nome === item.nome);
-  if (!modelo || typeof Image === 'undefined') return Promise.resolve(null);
-  const caminho = new URL('assets/modelos/' + modelo.imagem + '-frente.webp', import.meta.url).href;
-  if (!miniaturas.has(caminho)) {
-    miniaturas.set(caminho, new Promise((resolver) => {
-      const imagem = new Image();
-      imagem.onload = () => {
-        try {
-          const canvas = document.createElement('canvas');
-          canvas.width = 76;
-          canvas.height = 120;
-          canvas.getContext('2d').drawImage(imagem, 0, 0, 76, 120);
-          resolver(canvas.toDataURL('image/jpeg', 0.76));
-        } catch {
-          resolver(null);
-        }
-      };
-      imagem.onerror = () => resolver(null);
-      imagem.src = caminho;
-    }));
-  }
-  return miniaturas.get(caminho);
 }
 
 const COR = {
@@ -58,7 +31,6 @@ const COR = {
 
 export async function gerarPdf(p) {
   const JsPDF = await carregarJsPdf();
-  const imagens = await Promise.all(p.itens.map(miniaturaDoModelo));
   const doc = new JsPDF({ unit: 'mm', format: 'a4', compress: true });
   doc.setLineHeightFactor(1.18);
   doc.setProperties({
@@ -74,7 +46,6 @@ export async function gerarPdf(p) {
   const emissao = p.data instanceof Date ? p.data : new Date(p.data || Date.now());
   const data = emissao.toLocaleDateString('pt-BR');
   const validade = CONFIG.condicoes.validadeProposta || 'Válida por 10 dias';
-  const versao = CONFIG.versaoApp;
   const compacto = p.itens.length > 15;
   let y = 0;
 
@@ -131,7 +102,7 @@ export async function gerarPdf(p) {
   fonte(16, true, COR.branco);
   doc.text('Proposta comercial', M, 11);
   fonte(8.5, false, [203, 213, 225]);
-  doc.text('Credencial Studio · versão ' + versao, M, 18);
+  doc.text('Credencial Studio', M, 18);
   fonte(11, true, COR.branco);
   doc.text(CONFIG.empresa.nome, R, 11, { align: 'right' });
   const site = siteCurto();
@@ -164,14 +135,13 @@ export async function gerarPdf(p) {
   fonte(nome.tamanho, true, COR.marinho);
   doc.text(nome.partes[0], M + 32, 46);
 
-  const introducao = 'Este documento formaliza o licenciamento do Credencial Studio (versão ' +
-    versao + ', já implantada com o layout padrão Hermes Pardini) e consolida os modelos de crachás adicionais selecionados para a operação.';
+  const introducao = 'Este documento formaliza o licenciamento do Credencial Studio, já implantado com o layout padrão Hermes Pardini, e consolida os modelos de crachás adicionais selecionados para a operação.';
   const intro = linhas(introducao, W, 8.2);
   fonte(8.2, false, COR.secundario);
   doc.text(intro, M, 52);
   y = 52 + intro.length * 3.7;
 
-  // Composição financeira. As miniaturas sempre representam a frente do modelo.
+  // Composição financeira.
   titulo('01', 'Resumo financeiro');
   doc.setFillColor(...COR.azulClaro);
   doc.rect(M, y, W, 6.4, 'F');
@@ -187,10 +157,8 @@ export async function gerarPdf(p) {
     const colunas = quantidade <= 6 ? 2 : quantidade <= 12 ? 3 : quantidade <= 24 ? 4 : 5;
     const espaco = colunas === 5 ? 1.5 : 2.5;
     const largura = (W - (colunas - 1) * espaco) / colunas;
-    const altura = colunas === 2 ? 12.2 : colunas === 3 ? 10.2 : colunas === 4 ? 8.2 : 6.6;
-    const fotoW = colunas === 2 ? 7.3 : colunas === 3 ? 6.1 : colunas === 4 ? 4.8 : 3.8;
-    const fotoH = altura - 0.8;
-    const fonteNome = colunas === 2 ? 7.4 : colunas === 3 ? 6.9 : colunas === 4 ? 6.3 : 5.9;
+    const altura = colunas === 2 ? 9 : colunas === 3 ? 8 : colunas === 4 ? 6.8 : 5.6;
+    const fonteNome = colunas === 2 ? 7.8 : colunas === 3 ? 7.2 : colunas === 4 ? 6.6 : 6;
     const baseY = y;
     const linhasGrade = Math.ceil(quantidade / colunas);
     doc.setFillColor(...COR.cinza);
@@ -200,15 +168,12 @@ export async function gerarPdf(p) {
       const linha = Math.floor(indice / colunas);
       const x = M + coluna * (largura + espaco);
       const posY = baseY + linha * altura;
-      if (imagens[indice]) {
-        try { doc.addImage(imagens[indice], 'JPEG', x + 0.5, posY + 0.4, fotoW, fotoH); } catch { /* nome permanece legível */ }
-      }
-      const nomeX = x + fotoW + 2;
-      const precoReservado = colunas <= 4 ? 14 : 0;
-      const nomeLargura = largura - fotoW - 3.5 - precoReservado;
+      const nomeX = x + 2;
+      const precoReservado = colunas <= 4 ? 20 : 0;
+      const nomeLargura = largura - 4 - precoReservado;
       const ajustado = linhasAjustadas(item.nome, nomeLargura, fonteNome, 2, 5.1);
       fonte(ajustado.tamanho, false, COR.texto);
-      doc.text(ajustado.partes, nomeX, posY + (colunas === 5 ? 2.8 : 4));
+      doc.text(ajustado.partes, nomeX, posY + (colunas === 5 ? 2.2 : 3.6));
       if (colunas <= 4) {
         fonte(colunas <= 2 ? 7 : 6.2, true, COR.marinho);
         doc.text(item.precoCentavos == null ? 'A orçar' : moedaBr(item.precoCentavos),
@@ -227,8 +192,8 @@ export async function gerarPdf(p) {
   titulo('02', 'Incluído no aplicativo');
   const recursos = [
     ['01', 'Cadastro individual e busca'],
-    ['02', 'Cadastro em lote via Excel'],
-    ['03', 'Fotos vinculadas em C:\\FOTOS'],
+    ['02', 'Cadastro em lote'],
+    ['03', 'Fotos vinculadas automaticamente'],
     ['04', 'Prévia de frente e verso'],
     ['05', 'Impressão na Zebra ZC300'],
     ['06', 'Backup e importação CSV/Access'],
@@ -275,7 +240,7 @@ export async function gerarPdf(p) {
 
   titulo('04', 'Garantia e evoluções');
   const garantia = [
-    ['Correção de defeito', 'Quando uma função descrita nesta proposta falhar na versão ' + versao + ', o ajuste é feito sem custo como garantia do que foi entregue.'],
+    ['Correção de defeito', 'Quando uma função descrita nesta proposta falhar, o ajuste é feito sem custo como garantia do que foi entregue.'],
     ['Nova solicitação ou evolução', 'Novas artes, mudanças de layout ou campos após a homologação, recursos e integrações serão orçados em nova proposta ou por horas técnicas.'],
   ];
   const garantiaH = compacto ? 13 : 16;
@@ -293,7 +258,7 @@ export async function gerarPdf(p) {
 
   // Quadro opcional de aceite, sem substituir a análise técnica da DP Systems.
   y += compacto ? 2.5 : 3.5;
-  const aceiteH = compacto ? 22 : 27;
+  const aceiteH = compacto ? 31 : 36;
   doc.setDrawColor(...COR.borda);
   doc.setLineWidth(0.25);
   doc.roundedRect(M, y, W, aceiteH, 2, 2, 'S');
@@ -303,11 +268,12 @@ export async function gerarPdf(p) {
   const aceite = linhasAjustadas(textoAceite, W - 8, compacto ? 6.5 : 7.1, 2, 6.1);
   fonte(aceite.tamanho, false, COR.secundario);
   doc.text(aceite.partes, M + 4, y + (compacto ? 8.2 : 9.5));
-  const camposY = y + (compacto ? 15.6 : 19);
+  const camposY = y + (compacto ? 17 : 19);
   fonte(compacto ? 6.8 : 7.5, false, COR.texto);
   doc.text('Data: ____/____/' + emissao.getFullYear(), M + 4, camposY);
   doc.text('Nome / Cargo: ______________________________', M + 48, camposY);
-  doc.text('Assinatura: __________________________________________', M + 4, camposY + (compacto ? 4 : 5));
+  doc.text('Assinatura: ______________________________________________________________', M + 4,
+    y + (compacto ? 27 : 31));
   y += aceiteH;
 
   // Uma página é uma exigência deste documento. Nunca cria página adicional.
