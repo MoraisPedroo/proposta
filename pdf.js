@@ -1,4 +1,4 @@
-// Gera o PDF do resumo da proposta com o jsPDF (carregado só quando alguém pede o PDF).
+// Proposta em A4, gerada sob demanda na área administrativa.
 import { CONFIG } from './config.js';
 import { moeda as moedaBr, espacos, siteCurto, condicoes } from './comum.js';
 
@@ -17,149 +17,322 @@ function carregarJsPdf() {
 }
 
 const moeda = (centavos) => espacos(moedaBr(centavos));
-
 const COR = {
-  tinta: [15, 23, 42], tinta2: [51, 65, 85], tinta3: [100, 116, 139],
-  azul: [37, 99, 235], azulClaro: [239, 246, 255], fundo: [241, 245, 249], borda: [226, 232, 240],
-  ambar: [120, 53, 15], ambarClaro: [255, 251, 235], ambarBorda: [252, 211, 77],
+  marinho: [18, 35, 62],
+  texto: [28, 43, 66],
+  secundario: [75, 91, 114],
+  discreto: [105, 121, 143],
+  azul: [34, 86, 190],
+  azulClaro: [235, 243, 255],
+  borda: [218, 227, 239],
+  superficie: [247, 250, 254],
+  branco: [255, 255, 255],
+  ambar: [132, 77, 10],
+  ambarClaro: [255, 248, 232],
+  ambarBorda: [242, 212, 146],
 };
-
-const FATOR_LINHA = 1.25;
-const alturaLinha = (tamanho) => (tamanho * FATOR_LINHA * 25.4) / 72;   // mm por linha
 
 export async function gerarPdf(p) {
   const JsPDF = await carregarJsPdf();
   const doc = new JsPDF({ unit: 'mm', format: 'a4', compress: true });
-  doc.setLineHeightFactor(FATOR_LINHA);
-  const M = 16;                 // margem
-  const LARGURA = 210 - 2 * M;
-  const LIMITE = 270;           // abaixo disso fica o rodapé
+  doc.setLineHeightFactor(1.25);
+  doc.setProperties({
+    title: `Proposta Credencial Studio ${p.codigo}`,
+    subject: 'Proposta comercial do Credencial Studio',
+    author: CONFIG.empresa.nome,
+    creator: 'Credencial Studio',
+  });
+
+  const M = 16;
+  const DIREITA = 210 - M;
+  const LARGURA = DIREITA - M;
+  const LIMITE = 268;
+  const xPreco = 158;
+  const xValor = DIREITA - 3;
+  const alturaLinha = (tamanho) => tamanho * 1.25 * 25.4 / 72;
   let y = 0;
-  let tamanhoAtual = 10;
 
-  const cor = (c) => doc.setTextColor(c[0], c[1], c[2]);
-  const fonte = (tamanho, estilo = 'normal') => { tamanhoAtual = tamanho; doc.setFont('helvetica', estilo); doc.setFontSize(tamanho); };
-  const linhas = (texto, largura) => doc.splitTextToSize(espacos(texto), largura);
-  const garantir = (altura) => { if (y + altura > LIMITE) { doc.addPage(); y = 20; return true; } return false; };
-  // Escreve um bloco de texto e avança y pela altura real das linhas.
-  const bloco = (texto, x, largura, depois = 0) => {
-    const ls = linhas(texto, largura);
-    doc.text(ls, x, y);
-    y += ls.length * alturaLinha(tamanhoAtual) + depois;
-  };
-  const empresa = CONFIG.empresa.nome;
-  const site = siteCurto();
+  function fonte(tamanho, negrito = false, cor = COR.texto) {
+    doc.setFont('helvetica', negrito ? 'bold' : 'normal');
+    doc.setFontSize(tamanho);
+    doc.setTextColor(...cor);
+  }
 
-  // Cabeçalho
-  doc.setFillColor(...COR.tinta); doc.rect(0, 0, 210, 30, 'F');
-  doc.setFillColor(...COR.azul); doc.rect(0, 30, 210, 1.2, 'F');
-  fonte(17, 'bold'); doc.setTextColor(255, 255, 255); doc.text('Proposta comercial', M, 14);
-  fonte(10); doc.setTextColor(165, 180, 200); doc.text(`Credencial Studio ${CONFIG.versaoApp}`, M, 21);
-  fonte(11, 'bold'); doc.setTextColor(255, 255, 255); doc.text(empresa, 210 - M, 14, { align: 'right' });
-  if (site) { fonte(9); doc.setTextColor(165, 180, 200); doc.text(site, 210 - M, 21, { align: 'right' }); }
-  y = 40;
+  function quebrar(texto, largura, tamanho = 9) {
+    fonte(tamanho);
+    return doc.splitTextToSize(espacos(String(texto)), largura);
+  }
 
-  fonte(9); cor(COR.tinta3);
-  doc.text(`Código ${p.codigo}   ·   ${p.data.toLocaleDateString('pt-BR')}`, M, y);
-  y += 8;
+  function cabecalho(primeiraPagina) {
+    const altura = primeiraPagina ? 35 : 25;
+    doc.setFillColor(...COR.marinho);
+    doc.rect(0, 0, 210, altura, 'F');
+    doc.setFillColor(...COR.azul);
+    doc.roundedRect(M, primeiraPagina ? 10 : 6, 12, 12, 2, 2, 'F');
+    fonte(10, true, COR.branco);
+    doc.text('DP', M + 6, primeiraPagina ? 18 : 14, { align: 'center' });
+    fonte(11.5, true, COR.branco);
+    doc.text('Credencial Studio', M + 17, primeiraPagina ? 16 : 12);
+    fonte(8, false, [183, 205, 236]);
+    doc.text('by dpsystems', M + 17, primeiraPagina ? 23 : 19);
+    fonte(8, true, [183, 205, 236]);
+    doc.text('PROPOSTA COMERCIAL', DIREITA, primeiraPagina ? 18 : 15, { align: 'right' });
+    doc.setFillColor(...COR.azul);
+    doc.rect(0, altura, 210, 1, 'F');
+    y = primeiraPagina ? 44 : 34;
+  }
 
-  // Solicitante
-  fonte(8, 'bold'); cor(COR.tinta3); doc.text('SOLICITANTE', M, y); y += 5;
-  fonte(12, 'bold'); cor(COR.tinta); bloco(p.cliente.usuario, M, LARGURA, 4);
+  function novaPagina() {
+    doc.addPage();
+    cabecalho(false);
+  }
 
-  // Apresentação
-  fonte(10); cor(COR.tinta2);
-  bloco(
-    `A versão inicial do Credencial Studio, com o modelo Hermes Pardini, já foi disponibilizada. Esta proposta formaliza o uso do ` +
-    `aplicativo e inclui os modelos adicionais escolhidos. Ela segue para análise e confirmação da ${empresa}.`, M, LARGURA, 5);
+  function garantir(altura) {
+    if (y + altura > LIMITE) novaPagina();
+  }
 
-  // Tabela
-  const xPreco = M + 128, xValor = 210 - M;
-  const cabecalhoTabela = () => {
-    doc.setFillColor(...COR.fundo); doc.rect(M, y - 4.5, LARGURA, 7.5, 'F');
-    fonte(8.5, 'bold'); cor(COR.tinta2);
-    doc.text('Item', M + 2, y); doc.text('Preço unitário', xPreco, y, { align: 'right' }); doc.text('Valor', xValor - 2, y, { align: 'right' });
-    y += 7;
-  };
-  const linhaTabela = (item, preco, valor, opcoes = {}) => {
-    const tamanho = opcoes.tamanho || 9.5;
-    fonte(tamanho, opcoes.negrito ? 'bold' : 'normal');
-    const nome = linhas(item, 100);
-    const altura = nome.length * alturaLinha(tamanho) + 2.4;
-    if (garantir(altura + 2)) { cabecalhoTabela(); fonte(tamanho, opcoes.negrito ? 'bold' : 'normal'); }
-    if (opcoes.fundo) { doc.setFillColor(...opcoes.fundo); doc.rect(M, y - 4.4, LARGURA, altura + 0.6, 'F'); }
-    cor(opcoes.cor || COR.tinta); doc.text(nome, M + 2, y);
-    cor(opcoes.corPreco || COR.tinta2); doc.text(preco, xPreco, y, { align: 'right' });
-    cor(opcoes.cor || COR.tinta); doc.text(valor, xValor - 2, y, { align: 'right' });
+  function secao(numero, titulo) {
+    garantir(17);
+    y += 4;
+    doc.setFillColor(...COR.azul);
+    doc.roundedRect(M, y - 3, 7, 7, 1.5, 1.5, 'F');
+    fonte(8, true, COR.branco);
+    doc.text(numero, M + 3.5, y + 1.9, { align: 'center' });
+    fonte(11, true, COR.marinho);
+    doc.text(titulo, M + 12, y + 2);
+    y += 11;
+    doc.setDrawColor(...COR.borda);
+    doc.setLineWidth(0.25);
+    doc.line(M, y - 2, DIREITA, y - 2);
+  }
+
+  function paragrafo(texto, depois = 3) {
+    const tamanho = 9;
+    const linhas = quebrar(texto, LARGURA, tamanho);
+    const altura = linhas.length * alturaLinha(tamanho) + depois;
+    garantir(altura);
+    fonte(tamanho, false, COR.secundario);
+    doc.text(linhas, M, y);
     y += altura;
-    doc.setDrawColor(...COR.borda); doc.setLineWidth(0.2); doc.line(M, y - 3.9, M + LARGURA, y - 3.9);
-  };
-
-  garantir(30);
-  fonte(11, 'bold'); cor(COR.tinta); doc.text('Resumo', M, y); y += 7;
-  cabecalhoTabela();
-  linhaTabela('Aplicativo Credencial Studio (cobrança única)', moeda(p.valores.aplicativo), moeda(p.valores.aplicativo));
-  linhaTabela('Modelo Hermes Pardini (já disponibilizado)', 'incluído', 'incluído');
-  if (p.itens.length === 0) linhaTabela('Nenhum modelo adicional selecionado', '', '', { cor: COR.tinta3 });
-  for (const item of p.itens) {
-    if (item.situacao === 'elegivel') linhaTabela(item.nome, moeda(item.precoCentavos), moeda(item.precoCentavos));
-    else linhaTabela(item.nome, 'sob análise', 'a orçar', { corPreco: COR.ambar });
-  }
-  linhaTabela(`Modelos com preço (${p.valores.comPreco})`, '', moeda(p.valores.artes), { negrito: true, cor: COR.tinta2 });
-  linhaTabela('Total', '', moeda(p.valores.total), { negrito: true, tamanho: 11, fundo: COR.azulClaro, cor: COR.tinta });
-  y += 2;
-
-  if (p.valores.sobAnalise) {
-    const n = p.valores.sobAnalise;
-    fonte(9.5);
-    const aviso = linhas(
-      `O total não inclui ${n} ${n === 1 ? 'modelo sob análise' : 'modelos sob análise'}. ` +
-      `${n === 1 ? 'Esse item depende' : 'Esses itens dependem'} de orçamento complementar.`, LARGURA - 8);
-    const altura = aviso.length * alturaLinha(9.5) + 4.6;
-    garantir(altura + 2);
-    doc.setFillColor(...COR.ambarClaro); doc.setDrawColor(...COR.ambarBorda); doc.rect(M, y - 1, LARGURA, altura, 'FD');
-    cor(COR.ambar); doc.text(aviso, M + 4, y + 3.6);
-    y += altura + 3;
   }
 
-  const secao = (titulo, paragrafos) => {
-    if (!paragrafos.length) return;
-    garantir(14);
-    y += 2.5;
-    fonte(11, 'bold'); cor(COR.tinta); doc.text(titulo, M, y); y += 5.5;
-    fonte(9.5); cor(COR.tinta2);
-    for (const paragrafo of paragrafos) {
-      const ls = linhas(paragrafo, LARGURA);
-      garantir(ls.length * alturaLinha(9.5) + 1.2);
-      doc.text(ls, M, y);
-      y += ls.length * alturaLinha(9.5) + 1.2;
+  function cabecalhoTabela(continuacao = false) {
+    if (continuacao) {
+      fonte(10, true, COR.marinho);
+      doc.text('Itens e valores · continuação', M, y);
+      y += 8;
     }
-  };
+    doc.setFillColor(...COR.azulClaro);
+    doc.roundedRect(M, y, LARGURA, 8, 2, 2, 'F');
+    fonte(7.5, true, COR.secundario);
+    doc.text('ITEM', M + 3, y + 5.2);
+    doc.text('UNITÁRIO', xPreco, y + 5.2, { align: 'right' });
+    doc.text('VALOR', xValor, y + 5.2, { align: 'right' });
+    y += 9;
+  }
 
-  secao('Condições', condicoes().map(([rotulo, valor]) => `${rotulo}: ${valor}`));
-  secao('Incluído no aplicativo', [
-    '- Cadastro individual, com busca por nome, crachá ou função.',
-    '- Cadastro em lote: linhas coladas do Excel, conferidas antes de salvar.',
-    '- Fotos vinculadas pelo número na pasta C:\\FOTOS, com ajuste de tamanho.',
-    '- Prévia da frente e do verso de cada crachá.',
-    '- Conferência cartão a cartão e impressão frente e verso na Zebra ZC300.',
-    '- Configuração da impressão, backup completo e restauração, importação do Access e de CSV, exportação em CSV e pasta compartilhada.',
-  ]);
-  secao('Correção de defeito e solicitação nova', [
-    `Correção de defeito: quando uma função descrita nesta proposta não funciona como apresentado na versão ${CONFIG.versaoApp}, o ajuste é tratado como correção do que já foi entregue.`,
-    'Solicitação nova ou evolução: novas artes, mudanças de layout ou de campos, novos recursos e integrações não fazem parte desta etapa. Depois do fechamento, terão valores definidos em nova proposta, assim como horas técnicas.',
-  ]);
+  function linhaTabela(nome, preco, valor, opcoes = {}) {
+    const tamanho = opcoes.tamanho || 9;
+    const linhas = quebrar(nome, 108, tamanho);
+    const altura = Math.max(10, linhas.length * alturaLinha(tamanho) + 4);
+    if (y + altura > LIMITE) {
+      novaPagina();
+      cabecalhoTabela(true);
+    }
+    if (opcoes.fundo) {
+      doc.setFillColor(...opcoes.fundo);
+      doc.rect(M, y, LARGURA, altura, 'F');
+    }
+    fonte(tamanho, Boolean(opcoes.negrito), opcoes.cor || COR.texto);
+    doc.text(linhas, M + 3, y + 5);
+    fonte(opcoes.tamanhoPreco || 8.5, Boolean(opcoes.negrito), opcoes.corPreco || COR.secundario);
+    if (preco) doc.text(preco, xPreco, y + 5, { align: 'right' });
+    fonte(opcoes.tamanhoValor || tamanho, Boolean(opcoes.negrito), opcoes.corValor || opcoes.cor || COR.texto);
+    if (valor) doc.text(valor, xValor, y + 5, { align: 'right' });
+    y += altura;
+    doc.setDrawColor(...COR.borda);
+    doc.setLineWidth(0.2);
+    doc.line(M, y, DIREITA, y);
+  }
 
-  // Rodapé em todas as páginas
-  const total = doc.getNumberOfPages();
-  const legal = [empresa, site, CONFIG.empresa.razaoSocial, CONFIG.empresa.cnpj && `CNPJ ${CONFIG.empresa.cnpj}`].filter(Boolean).join(' · ');
-  for (let i = 1; i <= total; i += 1) {
-    doc.setPage(i);
-    doc.setDrawColor(...COR.borda); doc.setLineWidth(0.3); doc.line(M, 280, 210 - M, 280);
-    fonte(8); cor(COR.tinta3);
-    doc.text(legal, M, 285);
-    doc.text(`Página ${i} de ${total}`, 210 - M, 285, { align: 'right' });
-    doc.text(`Proposta para análise e confirmação da ${empresa}.`, M, 289.5);
+  function avisoAnalise(quantidade) {
+    if (!quantidade) return;
+    const texto = `O total não inclui ${quantidade} ${quantidade === 1 ? 'modelo sob análise' : 'modelos sob análise'}. ` +
+      `${quantidade === 1 ? 'Esse item depende' : 'Esses itens dependem'} de orçamento complementar.`;
+    const linhas = quebrar(texto, LARGURA - 12, 8.8);
+    const altura = linhas.length * alturaLinha(8.8) + 9;
+    garantir(altura + 5);
+    y += 5;
+    doc.setFillColor(...COR.ambarClaro);
+    doc.setDrawColor(...COR.ambarBorda);
+    doc.roundedRect(M, y, LARGURA, altura, 2, 2, 'FD');
+    fonte(8.8, false, COR.ambar);
+    doc.text(linhas, M + 6, y + 6);
+    y += altura;
+  }
+
+  function itemEscopo(texto) {
+    const linhas = quebrar(texto, LARGURA - 11, 9);
+    const altura = linhas.length * alturaLinha(9) + 4;
+    garantir(altura);
+    doc.setFillColor(...COR.azul);
+    doc.circle(M + 2, y + 3.6, 0.9, 'F');
+    fonte(9, false, COR.secundario);
+    doc.text(linhas, M + 7, y + 5);
+    y += altura;
+  }
+
+  function subtitulo(texto) {
+    garantir(9);
+    y += 2;
+    fonte(9, true, COR.marinho);
+    doc.text(texto, M, y);
+    y += 5;
+  }
+
+  // Abertura e identificação da proposta.
+  cabecalho(true);
+  fonte(8, true, COR.azul);
+  doc.text(`PROPOSTA Nº ${p.codigo}`, M, y);
+  fonte(8.5, false, COR.discreto);
+  doc.text(p.data.toLocaleDateString('pt-BR'), DIREITA, y, { align: 'right' });
+  y += 10;
+  fonte(22, true, COR.marinho);
+  doc.text('Proposta comercial', M, y);
+  y += 7.5;
+  fonte(9.5, false, COR.secundario);
+  doc.text('Credencial Studio · aplicativo e modelos de crachá', M, y);
+  y += 6;
+
+  const infoY = y;
+  doc.setFillColor(...COR.superficie);
+  doc.setDrawColor(...COR.borda);
+  doc.roundedRect(M, infoY, LARGURA, 25, 3, 3, 'FD');
+  fonte(7.3, true, COR.discreto);
+  doc.text('PREPARADA PARA', M + 4, infoY + 6);
+  doc.text('VERSÃO APRESENTADA', M + 107, infoY + 6);
+  doc.text('DATA', M + 143, infoY + 6);
+  let tamanhoUsuario = 10.5;
+  let nomeUsuario = quebrar(p.cliente.usuario, 98, tamanhoUsuario);
+  while (nomeUsuario.length > 2 && tamanhoUsuario > 8) {
+    tamanhoUsuario -= 0.5;
+    nomeUsuario = quebrar(p.cliente.usuario, 98, tamanhoUsuario);
+  }
+  fonte(tamanhoUsuario, true, COR.marinho);
+  doc.text(nomeUsuario.slice(0, 2), M + 4, infoY + 14);
+  fonte(9.5, true, COR.marinho);
+  doc.text(CONFIG.versaoApp, M + 107, infoY + 14);
+  doc.text(p.data.toLocaleDateString('pt-BR'), M + 143, infoY + 14);
+  y = infoY + 31;
+
+  const resumo = [
+    ['APLICATIVO', moeda(p.valores.aplicativo), 'Cobrança única'],
+    ['MODELOS ADICIONAIS', moeda(p.valores.artes), `${p.valores.comPreco} com preço`],
+    ['TOTAL', moeda(p.valores.total), 'Valor apresentado'],
+  ];
+  const distancia = 4;
+  const larguraCartao = (LARGURA - 2 * distancia) / 3;
+  resumo.forEach(([rotulo, valor, detalhe], indice) => {
+    const x = M + indice * (larguraCartao + distancia);
+    doc.setFillColor(...(indice === 2 ? COR.azulClaro : COR.branco));
+    doc.setDrawColor(...(indice === 2 ? COR.azul : COR.borda));
+    doc.roundedRect(x, y, larguraCartao, 29, 3, 3, 'FD');
+    fonte(7.2, true, indice === 2 ? COR.azul : COR.discreto);
+    doc.text(rotulo, x + 4, y + 7);
+    fonte(13, true, indice === 2 ? COR.azul : COR.marinho);
+    doc.text(valor, x + 4, y + 17);
+    fonte(7.5, false, COR.secundario);
+    doc.text(detalhe, x + 4, y + 24);
+  });
+  y += 34;
+
+  secao('01', 'Itens e valores');
+  cabecalhoTabela();
+  linhaTabela('Aplicativo Credencial Studio · cobrança única', moeda(p.valores.aplicativo), moeda(p.valores.aplicativo));
+  linhaTabela('Modelo Hermes Pardini', 'Incluído', 'Incluído');
+  if (!p.itens.length) linhaTabela('Nenhum modelo adicional selecionado', '', '', { cor: COR.discreto });
+  for (const item of p.itens) {
+    if (item.situacao === 'elegivel') {
+      const valor = item.precoCentavos == null ? '—' : moeda(item.precoCentavos);
+      linhaTabela(item.nome, valor, valor);
+    } else {
+      linhaTabela(item.nome, 'Sob análise', 'A orçar', { corPreco: COR.ambar, corValor: COR.ambar });
+    }
+  }
+  linhaTabela(`Modelos com preço (${p.valores.comPreco})`, '', moeda(p.valores.artes), { negrito: true, fundo: COR.superficie });
+  linhaTabela('Total da proposta', '', moeda(p.valores.total), { negrito: true, tamanho: 10.5, fundo: COR.azulClaro, corValor: COR.azul });
+  avisoAnalise(p.valores.sobAnalise);
+
+  // Os detalhes comerciais começam numa folha própria para não separar títulos de conteúdo.
+  novaPagina();
+  fonte(8, true, COR.azul);
+  doc.text(`DETALHES · PROPOSTA ${p.codigo}`, M, y);
+  y += 10;
+  fonte(18, true, COR.marinho);
+  doc.text('Condições e escopo', M, y);
+  y += 7;
+  fonte(9.5, false, COR.secundario);
+  doc.text('Referência dos itens apresentados na composição comercial.', M, y);
+  y += 8;
+  doc.setFillColor(...COR.azulClaro);
+  doc.roundedRect(M, y, LARGURA, 23, 3, 3, 'F');
+  fonte(7.5, true, COR.secundario);
+  doc.text('VALOR APRESENTADO', M + 5, y + 7);
+  doc.text('MODELOS SOB ANÁLISE', M + 111, y + 7);
+  fonte(13, true, COR.azul);
+  doc.text(moeda(p.valores.total), M + 5, y + 17);
+  fonte(10.5, true, COR.marinho);
+  doc.text(String(p.valores.sobAnalise), M + 111, y + 17);
+  y += 28;
+
+  const termos = condicoes();
+  if (termos.length) {
+    secao('02', 'Condições comerciais');
+    for (const [rotulo, valor] of termos) {
+      const linhas = quebrar(valor, LARGURA - 47, 9);
+      const altura = Math.max(10, linhas.length * alturaLinha(9) + 4);
+      garantir(altura);
+      fonte(8.5, true, COR.marinho);
+      doc.text(rotulo, M + 2, y + 5);
+      fonte(9, false, COR.secundario);
+      doc.text(linhas, M + 45, y + 5);
+      y += altura;
+      doc.setDrawColor(...COR.borda);
+      doc.line(M, y, DIREITA, y);
+    }
+  }
+
+  secao('03', 'O que está incluído');
+  [
+    'Cadastro individual e busca por nome, crachá ou função.',
+    'Cadastro em lote com conferência das linhas copiadas do Excel antes de salvar.',
+    'Fotos vinculadas pelo número do crachá na pasta C:\\FOTOS, com ajuste de tamanho.',
+    'Prévia de frente e verso, conferência cartão a cartão e impressão na Zebra ZC300.',
+    'Configuração da impressão, backup, restauração, importação do Access e de CSV, exportação em CSV e pasta compartilhada.',
+  ].forEach(itemEscopo);
+
+  secao('04', 'Correções e novas solicitações');
+  subtitulo('Correção de defeito');
+  paragrafo(`Quando uma função descrita nesta proposta não funciona como apresentado na versão ${CONFIG.versaoApp}, o ajuste é tratado como correção do que já foi entregue.`);
+  subtitulo('Solicitação nova ou evolução');
+  paragrafo('Novas artes, mudanças de layout ou de campos, novos recursos e integrações não fazem parte desta etapa. Depois do fechamento, terão valores definidos em nova proposta, assim como horas técnicas.');
+
+  // Identificação discreta e paginação em todas as folhas.
+  const totalPaginas = doc.getNumberOfPages();
+  const legal = [CONFIG.empresa.razaoSocial, CONFIG.empresa.cnpj && `CNPJ ${CONFIG.empresa.cnpj}`].filter(Boolean).join(' · ');
+  for (let numero = 1; numero <= totalPaginas; numero += 1) {
+    doc.setPage(numero);
+    doc.setDrawColor(...COR.borda);
+    doc.setLineWidth(0.3);
+    doc.line(M, 278, DIREITA, 278);
+    fonte(8, true, COR.marinho);
+    doc.text('Credencial Studio by dpsystems', M, 284);
+    fonte(7.5, false, COR.discreto);
+    const site = siteCurto();
+    if (site) doc.text(site, DIREITA, 284, { align: 'right' });
+    fonte(7, false, COR.discreto);
+    doc.text(legal, M, 289);
+    doc.text(`Página ${numero} de ${totalPaginas}`, DIREITA, 289, { align: 'right' });
   }
   return doc;
 }

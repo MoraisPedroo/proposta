@@ -47,12 +47,14 @@ a { color: var(--ciano); }
 .topo__marca { display: flex; align-items: center; gap: 12px; min-width: 0; margin-right: auto; color: var(--texto); text-decoration: none; }
 .topo__marca strong { display: block; font-family: var(--titulo); font-size: 17px; font-weight: 600; white-space: nowrap; }
 .topo__marca span span { display: block; font-size: 12px; color: var(--texto-3); white-space: nowrap; }
+.topo__marca span span b { color: var(--ciano); font-weight: 700; }
 .logo-dp { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; font-family: var(--titulo); font-weight: 700; font-size: 16px; color: #fff;
   background: linear-gradient(135deg, #2563EB, #7C3AED); box-shadow: 0 4px 14px rgba(59, 130, 246, .35); }
 .topo__nav { display: flex; gap: 4px; }
 .topo__nav a { padding: 8px 12px; border-radius: 8px; color: var(--texto-2); font-size: 14px; font-weight: 500; text-decoration: none; }
 .topo__nav a:hover, .topo__nav a[aria-current="page"] { color: var(--ciano); background: var(--ciano-suave); }
 .topo__entrar { padding: 8px 16px; border: 1px solid var(--borda-forte); border-radius: 10px; color: var(--texto); font-size: 14px; font-weight: 600; text-decoration: none; background: var(--superficie); white-space: nowrap; }
+.topo__entrar-curto { display: none; }
 .topo__entrar:hover { border-color: var(--ciano); color: var(--ciano); }
 
 main { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px) 32px; }
@@ -248,8 +250,22 @@ main { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px) 32px
 .empresa__adm li { padding: 6px 10px; border-radius: 6px; font-size: 12.5px; font-weight: 600; color: var(--ciano); background: var(--ciano-suave); border: 1px solid var(--borda); }
 .empresa__adm li:nth-child(2n) { color: var(--roxo); background: #F3EEFA; border-color: var(--borda); }
 
-.rodape { max-width: 1240px; margin: 0 auto; padding: 8px clamp(16px, 4vw, 40px) 96px; font-size: 13px; color: var(--texto-3); }
-.rodape p { margin: 6px 0; }
+.rodape { margin-top: 40px; background: #12233E; color: #EAF1FA; }
+.rodape__conteudo { max-width: 1240px; margin: 0 auto; padding: 32px clamp(16px, 4vw, 40px) 22px; }
+.rodape__grade { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(130px, .65fr) minmax(210px, 1fr); gap: 30px; }
+.rodape__marca { display: flex; align-items: center; gap: 12px; }
+.rodape__marca .logo-dp { box-shadow: none; }
+.rodape__marca strong, .rodape__marca small { display: block; }
+.rodape__marca strong { font-family: var(--titulo); font-size: 18px; line-height: 1.2; }
+.rodape__marca small { margin-top: 2px; color: #AFC1DA; font-size: 12px; }
+.rodape__principal p { max-width: 42ch; margin: 14px 0 0; color: #B9C8DC; font-size: 14px; }
+.rodape__links, .rodape__contato { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; }
+.rodape__rotulo { margin-bottom: 3px; color: #91ABCD; font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.rodape a { color: #EAF1FA; text-decoration: none; }
+.rodape a:hover { color: #93BDFF; text-decoration: underline; text-underline-offset: 4px; }
+.rodape__contato a { font-weight: 600; overflow-wrap: anywhere; }
+.rodape__contato p { margin: 4px 0 0; color: #B9C8DC; font-size: 13px; }
+.rodape__base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: 30px; padding-top: 16px; border-top: 1px solid rgba(221, 234, 250, .18); color: #9DB0C9; font-size: 11.5px; }
 
 /* página de demonstração do aplicativo */
 .pagina-aplicativo { min-height: calc(100svh - var(--topo)); }
@@ -263,6 +279,8 @@ main { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px) 32px
 .barra { display: none; }
 
 /* área de login (admin.html) */
+.admin { display: flex; flex-direction: column; min-height: 100svh; }
+.admin main { flex: 1; width: 100%; }
 .admin__login { max-width: 420px; margin: clamp(24px, 8vh, 80px) auto 0; }
 .admin h1 { font-size: clamp(22px, 2.6vw, 28px); font-weight: 600; }
 .admin__login > p, .admin__topo p { margin: 6px 0 0; color: var(--texto-2); }
@@ -300,16 +318,20 @@ main { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px) 32px
   .barra { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
     background: rgba(255, 255, 255, .97); border-top: 1px solid var(--borda); color: var(--texto); font-size: 14px; font-weight: 600; box-shadow: 0 -6px 18px rgba(20, 35, 58, .08); }
   .barra .botao { min-height: 40px; padding: 8px 16px; }
+  .rodape--com-barra .rodape__conteudo { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 880px) {
   .hero { min-height: 0; }
+  .rodape__grade { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+  .rodape__principal { grid-column: 1 / -1; }
 }
 @media (max-width: 560px) {
   .grade { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .modelo__previa { padding: 8px 8px 6px; }
   .modelo__faces button { padding: 2px 9px; }
   .filtros input { width: 100%; }
-  .topo__marca span span { display: none; }
+  .topo__marca strong { font-size: 15px; }
+  .topo__marca span span { font-size: 11px; }
   .tour__legenda { left: 10px; right: 56px; bottom: 12px; font-size: 12px; }
   .hero .lead { font-size: 15px; }
   .regras { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -317,6 +339,16 @@ main { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px) 32px
   .regras strong { font-size: 15.5px; }
   .regras li > span:last-child { font-size: 11.5px; }
   .tour__item p { padding-left: 16px; }
+  .rodape__grade { grid-template-columns: 1fr; gap: 22px; }
+  .rodape__principal { grid-column: auto; }
+  .rodape__base { margin-top: 24px; }
+}
+@media (max-width: 380px) {
+  .topo { gap: 10px; }
+  .topo__marca { gap: 8px; }
+  .topo__entrar { padding-inline: 10px; }
+  .topo__entrar-completo { display: none; }
+  .topo__entrar-curto { display: inline; }
 }
 @media (min-width: 1024px) and (max-height: 700px) {
   .pagina-aplicativo { max-width: 1160px; }

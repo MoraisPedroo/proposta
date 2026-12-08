@@ -9,7 +9,7 @@ Site estático, sem build, com a proposta comercial da DP Systems para o Credenc
 | Modelos | Hermes Pardini tem prévias de frente e verso nas versões Normal, Aprendiz, Terceiro e Visitante. Todos os adicionais custam R$ 100,00 e começam desmarcados. |
 | Envio | O cliente informa somente o **usuário da organização** (ex.: `nome.sobrenome`) e clica em **Enviar proposta**. O domínio `grupofleury` é fixo e segue no registro do Firestore. |
 | Empresa | Dados da DP Systems: razão social, nome fantasia, CNPJ, localização e administração. |
-| Área DP Systems (`/admin`) | Login e lista das propostas recebidas, com PDF e exclusão individual mediante confirmação. |
+| Área DP Systems (`/admin`) | Login e lista das propostas recebidas, com PDF e exclusão individual mediante confirmação. O PDF separa valores, condições e escopo; `docs/Proposta-Credencial-Studio-Exemplo.pdf` mostra uma proposta fictícia. |
 
 O site não cobra, não gera Pix e não aceita contrato. A DP Systems dá retorno em até 2 dias úteis.
 
