@@ -1,0 +1,51 @@
+rules_version = '2';
+
+// Regras do Cloud Firestore do site de proposta do Credencial Studio.
+// O navegador so pode CRIAR documentos em "propostas", com os campos e tamanhos esperados.
+// Ninguem le, altera ou apaga propostas pelo site; a consulta e feita no console do Firebase.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function textoAte(valor, maximo) {
+      return valor is string && valor.size() > 0 && valor.size() <= maximo;
+    }
+
+    function clienteValido(c) {
+      return c is map
+        && c.keys().hasAll(['nome', 'empresa', 'email', 'telefone'])
+        && c.keys().hasOnly(['nome', 'empresa', 'email', 'telefone'])
+        && textoAte(c.nome, 100)
+        && textoAte(c.empresa, 120)
+        && textoAte(c.email, 120)
+        && c.email.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$')
+        && textoAte(c.telefone, 30);
+    }
+
+    function valoresValidos(v, quantidadeItens) {
+      return v is map
+        && v.keys().hasAll(['aplicativo', 'artes', 'total', 'quantidadeArtes', 'quantidadeComPreco', 'quantidadeSobAnalise'])
+        && v.keys().hasOnly(['aplicativo', 'artes', 'total', 'quantidadeArtes', 'quantidadeComPreco', 'quantidadeSobAnalise'])
+        && v.aplicativo is number && v.aplicativo >= 0
+        && v.artes is number && v.artes >= 0
+        && v.total is number && v.total >= 0
+        && v.quantidadeArtes is int && v.quantidadeArtes == quantidadeItens
+        && v.quantidadeComPreco is int && v.quantidadeComPreco >= 0
+        && v.quantidadeSobAnalise is int && v.quantidadeSobAnalise >= 0
+        && v.quantidadeComPreco + v.quantidadeSobAnalise == v.quantidadeArtes;
+    }
+
+    match /propostas/{proposta} {
+      allow create: if request.resource.data.keys().hasAll(['codigo', 'cliente', 'itens', 'valores', 'versaoApp', 'origem', 'criadaEm'])
+        && request.resource.data.keys().hasOnly(['codigo', 'cliente', 'itens', 'valores', 'versaoApp', 'origem', 'criadaEm'])
+        && textoAte(request.resource.data.codigo, 40)
+        && clienteValido(request.resource.data.cliente)
+        && request.resource.data.itens is list
+        && request.resource.data.itens.size() <= 80
+        && valoresValidos(request.resource.data.valores, request.resource.data.itens.size())
+        && textoAte(request.resource.data.versaoApp, 20)
+        && textoAte(request.resource.data.origem, 120)
+        && request.resource.data.criadaEm == request.time;
+      allow read, update, delete: if false;
+    }
+  }
+}

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Proposta comercial do Credencial Studio: aplicativo e modelos de crachá adicionais.">
+<meta name="theme-color" content="#0F172A">
+<title>Proposta comercial · Credencial Studio</title>
+<link rel="icon" href="assets/icone.png">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="topo">
+  <div class="topo__marca">
+    <img src="assets/icone.png" alt="" width="36" height="36">
+    <div><strong>Credencial Studio</strong><span>Proposta comercial</span></div>
+  </div>
+  <a class="topo__empresa" data-link="site" target="_blank" rel="noopener"><span data-texto="empresa"></span></a>
+</header>
+
+<div class="aviso-revisao" id="aviso-revisao" hidden></div>
+
+<main>
+  <section class="hero">
+    <div class="hero__texto">
+      <p class="sobretitulo">Proposta comercial · versão <span data-texto="versaoApp"></span></p>
+      <h1>Formalize o uso do Credencial Studio e escolha os modelos adicionais</h1>
+      <p class="lead">O Credencial Studio é o aplicativo para Windows que cadastra os colaboradores, mostra a frente e o verso de cada crachá e imprime na Zebra ZC300. A versão inicial, com o modelo Hermes Pardini, já foi disponibilizada.</p>
+      <p>Esta proposta formaliza o uso da solução e inclui os modelos adicionais escolhidos nesta página. Marque as artes, confira o resumo e gere o PDF para análise.</p>
+      <div class="acoes">
+        <a class="botao botao--primario" href="#modelos">Escolher modelos</a>
+        <a class="botao" href="#incluido">Ver o que está incluído</a>
+      </div>
+    </div>
+    <figure class="hero__tela">
+      <img src="assets/telas/tela-cadastros.webp" alt="Tela de cadastros do Credencial Studio com a prévia de um crachá" width="1400" height="736">
+      <figcaption>Credencial Studio <span data-texto="versaoApp"></span> · dados fictícios</figcaption>
+    </figure>
+  </section>
+
+  <section class="secao" id="incluido">
+    <h2>O que está incluído no aplicativo</h2>
+    <p class="secao__lead"><strong data-valor="aplicativo"></strong>, cobrança única, pelo uso do Credencial Studio <span data-texto="versaoApp"></span> com o modelo Hermes Pardini.</p>
+    <div class="recursos">
+      <article><h3>Cadastro individual</h3><p>Nome, função, crachá, admissão, foto e modelo de cada pessoa. Busca por nome, crachá ou função, com ou sem acento.</p></article>
+      <article><h3>Cadastro em lote</h3><p>Cole as linhas do Excel na tabela; cada linha é conferida antes de salvar.</p></article>
+      <article><h3>Fotos</h3><p>A foto salva em C:\FOTOS com o número do crachá é vinculada sozinha, com ajuste de tamanho.</p></article>
+      <article><h3>Prévia dos crachás</h3><p>Frente e verso na tela, com o mesmo desenho usado na impressão.</p></article>
+      <article><h3>Impressão</h3><p>Conferência cartão a cartão e envio frente e verso para a Zebra ZC300, com cópias por pessoa.</p></article>
+      <article><h3>Configuração</h3><p>Impressora, faces do cartão, giro do verso, ajuste de posição e acesso às preferências do driver.</p></article>
+      <article><h3>Backup e dados</h3><p>Backup completo e restauração, importação do Access (MDB) e de CSV, exportação em CSV e pasta de cadastros compartilhada na rede.</p></article>
+      <article><h3>Modelo Hermes Pardini</h3><p>Incluído e já disponibilizado, com as faixas Aprendiz, Terceiro e Visitante.</p></article>
+    </div>
+    <div class="telas">
+      <figure><img src="assets/telas/tela-lote.webp" alt="Tela de cadastro em lote" loading="lazy" width="1400" height="736"><figcaption>Cadastro em lote</figcaption></figure>
+      <figure><img src="assets/telas/tela-conferencia.webp" alt="Janela de conferência antes da impressão" loading="lazy" width="1106" height="773"><figcaption>Conferência antes de imprimir</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="secao regras" id="precos">
+    <h2>Como os valores funcionam</h2>
+    <ul>
+      <li><strong>Aplicativo:</strong> <span data-valor="aplicativo"></span>, cobrança única.</li>
+      <li><strong>Modelo adicional:</strong> <span data-valor="arteElegivel"></span> por modelo, valor desta fase, para artes com escopo e base visual já definidos.</li>
+      <li><strong>Sob análise:</strong> modelos que precisam de layout novo ou têm requisitos ainda não definidos. Vocês podem marcá-los para indicar interesse, mas eles não entram no total e dependem de orçamento complementar.</li>
+      <li><strong>Depois desta etapa:</strong> novas artes, mudanças e horas técnicas terão valores definidos em nova proposta.</li>
+    </ul>
+  </section>
+
+  <div class="escolha" id="modelos">
+    <section class="catalogo" aria-labelledby="catalogo-titulo">
+      <div class="catalogo__cabecalho">
+        <h2 id="catalogo-titulo">Modelos de crachá</h2>
+        <p>Prévias de frente e verso geradas pelo aplicativo com dados fictícios. Use “Frente” e “Verso” para trocar o lado. Os modelos do pedido inicial já vêm marcados; marque ou desmarque o que quiser incluir.</p>
+        <div class="filtros">
+          <div class="filtros__botoes" role="group" aria-label="Filtrar modelos">
+            <button type="button" data-filtro="todos" aria-pressed="true">Todos</button>
+            <button type="button" data-filtro="elegivel" aria-pressed="false">Com preço</button>
+            <button type="button" data-filtro="analise" aria-pressed="false">Sob análise</button>
+            <button type="button" data-filtro="selecionados" aria-pressed="false">Selecionados</button>
+          </div>
+          <input type="search" id="busca" placeholder="Buscar modelo" aria-label="Buscar modelo pelo nome">
+        </div>
+      </div>
+      <div class="grade" id="grade"></div>
+      <p class="vazio" id="vazio" hidden>Nenhum modelo encontrado com esse filtro.</p>
+    </section>
+
+    <aside class="resumo" id="resumo" aria-labelledby="resumo-titulo">
+      <div class="resumo__caixa">
+        <h2 id="resumo-titulo">Resumo da proposta</h2>
+        <p class="resumo__contagem" id="contagem" aria-live="polite"></p>
+        <ul class="resumo__itens" id="itens"></ul>
+        <dl class="resumo__valores" id="valores"></dl>
+        <p class="resumo__alerta" id="alerta" role="note" hidden></p>
+        <a class="botao botao--primario resumo__continuar" href="#dados">Informar dados e gerar o PDF</a>
+      </div>
+    </aside>
+  </div>
+
+  <section class="secao dados" id="dados">
+    <h2>Seus dados</h2>
+    <p>Informe os dados para gerar o resumo da proposta. Ele segue para análise e confirmação da <span data-texto="empresa"></span>; não é contrato, cobrança nem aceite.</p>
+    <form id="formulario" novalidate>
+      <div class="campos">
+        <label>Nome<input name="nome" autocomplete="name" required maxlength="100"></label>
+        <label>Empresa<input name="empresa" autocomplete="organization" required maxlength="120"></label>
+        <label>E-mail<input name="email" type="email" autocomplete="email" required maxlength="120"></label>
+        <label>Telefone<input name="telefone" type="tel" autocomplete="tel" required maxlength="30" placeholder="(00) 00000-0000"></label>
+      </div>
+      <div class="acoes">
+        <button type="submit" class="botao botao--primario" data-acao="pdf">Gerar PDF da proposta</button>
+        <button type="button" class="botao" data-acao="copiar">Copiar resumo em texto</button>
+      </div>
+      <p class="mensagem" id="mensagem" role="status" aria-live="polite"></p>
+      <p class="privacidade">Os dados informados são usados só para preparar e acompanhar esta proposta e ficam registrados junto com a seleção feita. <span id="aviso-analytics">Esta página usa o Google Analytics para contar acessos.</span></p>
+    </form>
+  </section>
+
+  <section class="secao duas-colunas" id="suporte">
+    <div>
+      <h2>Correção de defeito</h2>
+      <p>É quando uma função descrita nesta proposta não funciona como apresentado na versão <span data-texto="versaoApp"></span>. O ajuste é tratado como correção do que já foi entregue.</p>
+    </div>
+    <div>
+      <h2>Solicitação nova ou evolução</h2>
+      <p>Novas artes, mudanças de layout ou de campos, novos recursos e integrações. Esses itens não fazem parte desta etapa: depois do fechamento, terão valores definidos em nova proposta, assim como horas técnicas.</p>
+    </div>
+    <p class="duas-colunas__nota">Antes do uso em lote, recomendamos conferir cada modelo com um cartão de teste na impressora de vocês.</p>
+  </section>
+
+  <section class="secao" id="condicoes">
+    <h2>Condições</h2>
+    <dl class="condicoes" id="condicoes-lista"></dl>
+  </section>
+</main>
+
+<footer class="rodape">
+  <p><strong data-texto="empresa"></strong> · <a data-link="site" target="_blank" rel="noopener"><span data-texto="site"></span></a> <span id="rodape-legal"></span></p>
+  <p>Proposta para análise e confirmação da <span data-texto="empresa"></span>. Não é contrato, cobrança nem aceite.</p>
+  <p>Telas e crachás com dados e fotos fictícios.</p>
+</footer>
+
+<div class="barra" id="barra" aria-hidden="true">
+  <span id="barra-texto"></span>
+  <a class="botao botao--primario" href="#resumo" tabindex="-1">Revisar</a>
+</div>
+</body>
+</html>
