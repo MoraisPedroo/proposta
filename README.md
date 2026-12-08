@@ -7,7 +7,7 @@ Site estático, sem build, com a proposta comercial da DP Systems para o Credenc
 | Primeira tela | Convite direto para escolher os modelos. Os valores aparecem somente no resumo ao lado do catálogo. |
 | O aplicativo (`/aplicativo`) | Página separada com vídeos curtos do Credencial Studio 1.7.51 e resumo dos recursos. |
 | Modelos | Hermes Pardini tem prévias de frente e verso nas versões Normal, Aprendiz, Terceiro e Visitante. Todos os adicionais custam R$ 100,00 e começam desmarcados. |
-| Envio | O cliente informa somente o **usuário da organização** (ex.: `pedro.assis`) e clica em **Enviar proposta**. O domínio `grupofleury` é fixo e segue no registro do Firestore. |
+| Envio | O cliente informa somente o **usuário da organização** (ex.: `nome.sobrenome`) e clica em **Enviar proposta**. O domínio `grupofleury` é fixo e segue no registro do Firestore. |
 | Empresa | Dados da DP Systems: razão social, nome fantasia, CNPJ, localização e administração. |
 | Área DP Systems (`/admin`) | Login e lista das propostas recebidas, com o PDF de cada uma. |
 
@@ -22,13 +22,9 @@ Configurado em 08/12/2026:
 
 ### Conta da área de login
 
-A conta é `admin@proposta-4cec7.firebaseapp.com`. No site, quem digita o usuário `admin` entra com esse e-mail. A senha fica só no Firebase, nunca no código.
+A conta é `admin@proposta-4cec7.firebaseapp.com`. No site, quem digita o usuário `admin` entra com esse e-mail. A senha é própria da área administrativa; não é a senha do Teams e nunca fica no código.
 
-Para criar a conta, rode uma vez no PowerShell, trocando `SENHA` pela senha combinada:
-
-```powershell
-Invoke-RestMethod -Method Post -Uri "https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=AIzaSyCrgszkFdvivUyPq7Lyou8VEn_W1b5FtNk" -ContentType "application/json" -Body '{"email":"admin@proposta-4cec7.firebaseapp.com","password":"SENHA"}' | Select-Object email
-```
+Para confirmar se a conta existe, abra o projeto `proposta-4cec7` no Firebase Console e vá a **Authentication → Usuários**. Se ela não existir, crie-a nessa tela com o e-mail acima e uma senha nova. Não compartilhe nem versione a senha.
 
 A senha também pode ser trocada depois em **Authentication → Usuários**, no menu da conta.
 

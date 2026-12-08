@@ -58,7 +58,7 @@ export const CONFIG = {
 
   // O cliente informa somente o usuário; o domínio é fixo nesta proposta.
   solicitante: {
-    exemploUsuario: 'pedro.assis',
+    exemploUsuario: 'nome.sobrenome',
     dominioFixo: 'grupofleury',
   },
 
