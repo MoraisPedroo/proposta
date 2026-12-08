@@ -74,7 +74,9 @@ export async function gerarPdf(p) {
     fonte(11.5, true, COR.branco);
     doc.text('Credencial Studio', M + 17, primeiraPagina ? 16 : 12);
     fonte(8, false, [183, 205, 236]);
-    doc.text('by dpsystems', M + 17, primeiraPagina ? 23 : 19);
+    const yAssinatura = primeiraPagina ? 23 : 19;
+    doc.text('by dpsystems', M + 17, yAssinatura);
+    if (CONFIG.empresa.site) doc.link(M + 17, yAssinatura - 3.3, doc.getTextWidth('by dpsystems'), 4.5, { url: CONFIG.empresa.site });
     fonte(8, true, [183, 205, 236]);
     doc.text('PROPOSTA COMERCIAL', DIREITA, primeiraPagina ? 18 : 15, { align: 'right' });
     doc.setFillColor(...COR.azul);
@@ -210,7 +212,7 @@ export async function gerarPdf(p) {
   doc.roundedRect(M, infoY, LARGURA, 25, 3, 3, 'FD');
   fonte(7.3, true, COR.discreto);
   doc.text('PREPARADA PARA', M + 4, infoY + 6);
-  doc.text('VERSÃO APRESENTADA', M + 107, infoY + 6);
+  doc.text('MODELOS', M + 107, infoY + 6);
   doc.text('DATA', M + 143, infoY + 6);
   let tamanhoUsuario = 10.5;
   let nomeUsuario = quebrar(p.cliente.usuario, 98, tamanhoUsuario);
@@ -221,7 +223,7 @@ export async function gerarPdf(p) {
   fonte(tamanhoUsuario, true, COR.marinho);
   doc.text(nomeUsuario.slice(0, 2), M + 4, infoY + 14);
   fonte(9.5, true, COR.marinho);
-  doc.text(CONFIG.versaoApp, M + 107, infoY + 14);
+  doc.text(`${p.itens.length} adicionais`, M + 107, infoY + 14);
   doc.text(p.data.toLocaleDateString('pt-BR'), M + 143, infoY + 14);
   y = infoY + 31;
 
@@ -311,11 +313,11 @@ export async function gerarPdf(p) {
     'Configuração da impressão, backup, restauração, importação do Access e de CSV, exportação em CSV e pasta compartilhada.',
   ].forEach(itemEscopo);
 
-  secao('04', 'Correções e novas solicitações');
-  subtitulo('Correção de defeito');
-  paragrafo(`Quando uma função descrita nesta proposta não funciona como apresentado na versão ${CONFIG.versaoApp}, o ajuste é tratado como correção do que já foi entregue.`);
-  subtitulo('Solicitação nova ou evolução');
-  paragrafo('Novas artes, mudanças de layout ou de campos, novos recursos e integrações não fazem parte desta etapa. Depois do fechamento, terão valores definidos em nova proposta, assim como horas técnicas.');
+  secao('04', 'Ajustes e novos pedidos');
+  subtitulo('Correções do aplicativo');
+  paragrafo('Se algum recurso descrito nesta proposta não funcionar como apresentado, a DP Systems corrige o item entregue.');
+  subtitulo('Novos pedidos');
+  paragrafo('Novas artes, mudanças de layout ou de campos, recursos e integrações são orçados em outra proposta, com horas técnicas e valores definidos para cada pedido.');
 
   // Identificação discreta e paginação em todas as folhas.
   const totalPaginas = doc.getNumberOfPages();
@@ -327,6 +329,7 @@ export async function gerarPdf(p) {
     doc.line(M, 278, DIREITA, 278);
     fonte(8, true, COR.marinho);
     doc.text('Credencial Studio by dpsystems', M, 284);
+    if (CONFIG.empresa.site) doc.link(M, 280.5, doc.getTextWidth('Credencial Studio by dpsystems'), 4.5, { url: CONFIG.empresa.site });
     fonte(7.5, false, COR.discreto);
     const site = siteCurto();
     if (site) doc.text(site, DIREITA, 284, { align: 'right' });

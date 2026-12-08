@@ -67,8 +67,10 @@ function preencherTextos() {
   document.querySelectorAll('[data-link="site"]').forEach((n) => { if (e.site) n.href = e.site; else n.removeAttribute('href'); });
 
   $('#rodape-legal').textContent = [e.razaoSocial, e.cnpj && `CNPJ ${e.cnpj}`].filter(Boolean).join(' · ');
-  $('#condicoes-lista').replaceChildren(...condicoes().flatMap(([rotulo, valor]) => [el('dt', {}, rotulo), el('dd', {}, valor)]));
-  $('#condicoes').hidden = condicoes().length === 0;
+  const outrasCondicoes = condicoes().filter(([rotulo]) => rotulo !== 'Prazo de resposta');
+  $('#condicoes-lista').replaceChildren(...outrasCondicoes.flatMap(([rotulo, valor]) => [el('dt', {}, rotulo), el('dd', {}, valor)]));
+  $('#condicoes-lista').hidden = outrasCondicoes.length === 0;
+  $('#condicoes').hidden = !CONFIG.condicoes.retorno && outrasCondicoes.length === 0;
   if (!(CONFIG.firebase.ativo && CONFIG.firebase.analytics)) $('#aviso-analytics').hidden = true;
 
   // Empresa

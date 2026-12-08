@@ -16,10 +16,10 @@
 </head>
 <body>
 <header class="topo">
-  <a class="topo__marca" href="#inicio" aria-label="Início da proposta">
-    <span class="logo-dp" aria-hidden="true">DP</span>
-    <span><strong>Credencial Studio</strong><span>by <b>dpsystems</b></span></span>
-  </a>
+  <div class="topo__marca">
+    <a class="topo__simbolo" href="#inicio" aria-label="Início da proposta"><span class="logo-dp" aria-hidden="true">DP</span></a>
+    <span class="topo__assinatura"><a class="topo__produto" href="#inicio">Credencial Studio</a><a class="topo__by" href="https://www.dpsystemsbrasil.com.br/" target="_blank" rel="noopener">by <b>dpsystems</b></a></span>
+  </div>
   <nav class="topo__nav" aria-label="Seções">
     <a href="#inicio">Proposta</a>
     <a href="aplicativo.html">Aplicativo</a>
@@ -33,8 +33,8 @@
   <section class="hero" id="inicio" aria-labelledby="hero-titulo">
     <div class="hero__texto">
       <p class="sobretitulo">Proposta comercial · <span data-texto="empresa"></span></p>
-      <h1 id="hero-titulo">Escolha os modelos para sua proposta</h1>
-      <p class="lead">Selecione abaixo os modelos adicionais que deseja incluir.</p>
+      <h1 id="hero-titulo">Personalize os modelos para sua operação</h1>
+      <p class="lead">Escolha os layouts adicionais que deseja incluir no Credencial Studio. Todos os campos passam por conferência e teste de impressão.</p>
       <div class="acoes">
         <a class="botao botao--primario" href="#modelos">Escolher modelos</a>
         <a class="botao" href="aplicativo.html">Ver o Credencial Studio</a>
@@ -94,24 +94,25 @@
 
   <section class="secao orientacoes" id="suporte" aria-labelledby="orientacoes-titulo">
     <div class="orientacoes__cabecalho">
-      <p class="rotulo-mono">Depois do envio</p>
-      <h2 id="orientacoes-titulo">Como tratamos cada pedido</h2>
+      <p class="rotulo-mono">Acompanhamento</p>
+      <h2 id="orientacoes-titulo">O que acontece depois do envio</h2>
     </div>
     <div class="orientacoes__grade">
       <article class="orientacao orientacao--correcao">
         <span class="orientacao__numero" aria-hidden="true">01</span>
-        <h3>Correção de defeito</h3>
-        <p>Se uma função descrita aqui falhar na versão <span data-texto="versaoApp"></span>, ajustamos o que já foi entregue.</p>
+        <h3>Correções do aplicativo</h3>
+        <p>Se algum recurso descrito nesta proposta não funcionar como apresentado, a DP Systems corrige o item entregue.</p>
       </article>
       <article class="orientacao orientacao--evolucao">
         <span class="orientacao__numero" aria-hidden="true">02</span>
-        <h3>Nova solicitação</h3>
-        <p>Artes, layouts, campos, recursos e integrações novos são avaliados em outra proposta, com valores e horas técnicas definidos depois.</p>
+        <h3>Novos pedidos</h3>
+        <p>Novas artes, mudanças de layout ou de campos, recursos e integrações são orçados em outra proposta, com horas técnicas e valores definidos para cada pedido.</p>
       </article>
       <article class="orientacao orientacao--retorno" id="condicoes">
         <span class="orientacao__numero" aria-hidden="true">03</span>
-        <h3>Condições</h3>
-        <dl class="condicoes" id="condicoes-lista"></dl>
+        <h3>Retorno da equipe</h3>
+        <p data-texto="retorno"></p>
+        <dl class="condicoes" id="condicoes-lista" hidden></dl>
       </article>
     </div>
   </section>
@@ -144,7 +145,7 @@
   <div class="rodape__conteudo">
     <div class="rodape__grade">
       <div class="rodape__principal">
-        <div class="rodape__marca"><span class="logo-dp" aria-hidden="true">DP</span><span><strong>Credencial Studio</strong><small>by dpsystems</small></span></div>
+        <div class="rodape__marca"><span class="logo-dp" aria-hidden="true">DP</span><span><strong>Credencial Studio</strong><a class="rodape__by" href="https://www.dpsystemsbrasil.com.br/" target="_blank" rel="noopener">by dpsystems</a></span></div>
         <p>Cadastro, conferência e impressão de crachás em um só aplicativo.</p>
       </div>
       <nav class="rodape__links" aria-label="Links do rodapé">

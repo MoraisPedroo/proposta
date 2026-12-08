@@ -44,10 +44,13 @@ a { color: var(--ciano); }
 /* topo */
 .topo { position: sticky; top: 0; z-index: 20; height: var(--topo); display: flex; align-items: center; gap: 20px; padding: 0 clamp(16px, 4vw, 40px);
   background: rgba(255, 255, 255, .94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--borda); }
-.topo__marca { display: flex; align-items: center; gap: 12px; min-width: 0; margin-right: auto; color: var(--texto); text-decoration: none; }
-.topo__marca strong { display: block; font-family: var(--titulo); font-size: 17px; font-weight: 600; white-space: nowrap; }
-.topo__marca span span { display: block; font-size: 12px; color: var(--texto-3); white-space: nowrap; }
-.topo__marca span span b { color: var(--ciano); font-weight: 700; }
+.topo__marca { display: flex; align-items: center; gap: 12px; min-width: 0; margin-right: auto; }
+.topo__simbolo { flex: none; text-decoration: none; }
+.topo__assinatura { display: block; min-width: 0; }
+.topo__produto { display: block; color: var(--texto); font-family: var(--titulo); font-size: 17px; font-weight: 600; line-height: 1.2; text-decoration: none; white-space: nowrap; }
+.topo__produto:hover { color: var(--ciano); }
+.topo__by { display: block; margin-top: 2px; color: var(--texto-3); font-size: 12px; line-height: 1.2; text-decoration: none; white-space: nowrap; }
+.topo__by b, .topo__by:hover { color: var(--ciano); }
 .logo-dp { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; font-family: var(--titulo); font-weight: 700; font-size: 16px; color: #fff;
   background: linear-gradient(135deg, #2563EB, #7C3AED); box-shadow: 0 4px 14px rgba(59, 130, 246, .35); }
 .topo__nav { display: flex; gap: 4px; }
@@ -255,9 +258,9 @@ main { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px) 32px
 .rodape__grade { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(130px, .65fr) minmax(210px, 1fr); gap: 30px; }
 .rodape__marca { display: flex; align-items: center; gap: 12px; }
 .rodape__marca .logo-dp { box-shadow: none; }
-.rodape__marca strong, .rodape__marca small { display: block; }
+.rodape__marca strong, .rodape__marca .rodape__by { display: block; }
 .rodape__marca strong { font-family: var(--titulo); font-size: 18px; line-height: 1.2; }
-.rodape__marca small { margin-top: 2px; color: #AFC1DA; font-size: 12px; }
+.rodape__by { margin-top: 2px; color: #AFC1DA; font-size: 12px; }
 .rodape__principal p { max-width: 42ch; margin: 14px 0 0; color: #B9C8DC; font-size: 14px; }
 .rodape__links, .rodape__contato { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; }
 .rodape__rotulo { margin-bottom: 3px; color: #91ABCD; font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
@@ -330,8 +333,8 @@ main { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px) 32px
   .modelo__previa { padding: 8px 8px 6px; }
   .modelo__faces button { padding: 2px 9px; }
   .filtros input { width: 100%; }
-  .topo__marca strong { font-size: 15px; }
-  .topo__marca span span { font-size: 11px; }
+  .topo__produto { font-size: 15px; }
+  .topo__by { font-size: 11px; }
   .tour__legenda { left: 10px; right: 56px; bottom: 12px; font-size: 12px; }
   .hero .lead { font-size: 15px; }
   .regras { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }

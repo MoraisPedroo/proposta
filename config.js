@@ -49,7 +49,7 @@ export const CONFIG = {
   },
 
   condicoes: {
-    retorno: 'A DP Systems dá retorno em até 2 dias úteis.',
+    retorno: 'Você recebe um retorno da DP Systems em até 2 dias úteis.',
     // Opcionais: aparecem só quando preenchidos.
     pagamento: '',
     prazoEntrega: '',

@@ -11,7 +11,7 @@ export const siteCurto = () => (CONFIG.empresa.site || '').replace(/^https?:\/\/
 export function condicoes() {
   const contato = [CONFIG.empresa.email, CONFIG.empresa.telefone].filter(Boolean).join(' · ');
   return [
-    ['Retorno', CONFIG.condicoes.retorno],
+    ['Prazo de resposta', CONFIG.condicoes.retorno],
     ['Pagamento', CONFIG.condicoes.pagamento],
     ['Prazo de entrega', CONFIG.condicoes.prazoEntrega],
     ['Validade da proposta', CONFIG.condicoes.validadeProposta],
