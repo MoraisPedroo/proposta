@@ -18,6 +18,7 @@ const selecionaveis = catalogo.filter((m) => m.status === 'elegivel' || m.status
 const porId = new Map(catalogo.map((m) => [m.id, m]));
 
 const estado = { selecionados: new Set(), filtro: 'todos', busca: '', assinatura: '', codigo: '', registrado: '' };
+let propostaConfirmada = null;
 
 const precoCentavos = (m) =>
   m.status === 'elegivel' ? emCentavos(CONFIG.precos.arteElegivel) : null;
@@ -302,6 +303,27 @@ function mensagem(texto, tipo = '') {
   m.className = `mensagem${tipo ? ' is-' + tipo : ''}`;
 }
 
+async function baixarPdfCliente(proposta) {
+  const { gerarPdf } = await import('./pdf.js');
+  const documento = await gerarPdf(proposta);
+  documento.save(`Proposta-Credencial-Studio-${proposta.codigo}.pdf`);
+}
+
+async function baixarPdfConfirmado() {
+  if (!propostaConfirmada) return;
+  const botao = $('#baixar-pdf');
+  botao.disabled = true;
+  try {
+    await baixarPdfCliente(propostaConfirmada);
+    mensagem(`Proposta ${propostaConfirmada.codigo} enviada. Download do PDF iniciado.`, 'ok');
+  } catch (erro) {
+    console.warn('Não foi possível baixar o PDF da proposta enviada:', erro);
+    mensagem(`Proposta ${propostaConfirmada.codigo} enviada, mas não foi possível baixar o PDF. Tente novamente.`, 'ok');
+  } finally {
+    botao.disabled = false;
+  }
+}
+
 async function enviar() {
   const cliente = lerSolicitante();
   if (!cliente) return;
@@ -316,7 +338,16 @@ async function enviar() {
     const { registrarProposta } = await import('./firebase.js');
     await comPrazo(registrarProposta(documentoFirestore(p)), 12000);
     estado.registrado = p.codigo;
-    mensagem(`Proposta enviada. Código ${p.codigo}.${retorno}`, 'ok');
+    propostaConfirmada = p;
+    $('#baixar-pdf').hidden = false;
+    mensagem(`Proposta enviada. Código ${p.codigo}.${retorno} Preparando o PDF…`, 'ok');
+    try {
+      await baixarPdfCliente(p);
+      mensagem(`Proposta enviada. Código ${p.codigo}.${retorno} Download do PDF iniciado.`, 'ok');
+    } catch (erroPdf) {
+      console.warn('Proposta registrada, mas o PDF não foi baixado:', erroPdf);
+      mensagem(`Proposta enviada. Código ${p.codigo}.${retorno} Não foi possível baixar o PDF; use o botão abaixo.`, 'ok');
+    }
   } catch (erro) {
     console.warn('Envio da proposta não confirmado:', erro);
     mensagem('Não foi possível enviar agora. Verifique a internet e tente de novo.', 'erro');
@@ -342,6 +373,7 @@ function iniciar() {
   });
   $('#busca').addEventListener('input', (e) => { estado.busca = e.target.value; aplicarFiltro(); });
   $('#formulario').addEventListener('submit', (e) => { e.preventDefault(); enviar(); });
+  $('#baixar-pdf').addEventListener('click', baixarPdfConfirmado);
   $('#formulario').addEventListener('input', (e) => { if (e.target.getAttribute('aria-invalid') === 'true') e.target.removeAttribute('aria-invalid'); });
 
   if (CONFIG.firebase.ativo && CONFIG.firebase.analytics && !LOCAL) {
