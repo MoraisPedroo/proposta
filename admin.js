@@ -22,12 +22,12 @@ function aviso(alvo, texto, tipo = '') {
   m.className = `mensagem${tipo ? ' is-' + tipo : ''}`;
 }
 
-// "admin" vira o e-mail da conta no Firebase; quem digitar um e-mail completo usa esse e-mail.
+// Aceita somente o alias administrativo ou o e-mail configurado para ele.
 function emailDoUsuario(usuario) {
   const u = usuario.trim().toLowerCase();
   if (!u) return null;
-  if (u.includes('@')) return u;
-  return u === String(CONFIG.admin.usuario).toLowerCase() ? CONFIG.admin.email : null;
+  const emailAdmin = String(CONFIG.admin.email).toLowerCase();
+  return u === String(CONFIG.admin.usuario).toLowerCase() || u === emailAdmin ? emailAdmin : null;
 }
 
 const ERROS_LOGIN = {
@@ -51,13 +51,23 @@ async function entrar(evento) {
   const senha = form.elements.senha.value;
   if (!usuario.trim() || !senha) { aviso('#login-mensagem', 'Informe o usuário e a senha.', 'erro'); return; }
   const email = emailDoUsuario(usuario);
-  if (!email) { aviso('#login-mensagem', 'Usuário ou senha incorretos.', 'erro'); return; }
+  if (!email) { aviso('#login-mensagem', 'Use o usuário admin para entrar nesta área.', 'erro'); return; }
   botao.disabled = true;
   aviso('#login-mensagem', 'Entrando…');
   try {
-    await (await firebase()).entrarAdmin(email, senha);
+    const modulo = await firebase();
+    const resultado = await modulo.entrarAdmin(email, senha);
+    if (String(resultado.user.email).toLowerCase() !== String(CONFIG.admin.email).toLowerCase()) {
+      await modulo.sairAdmin();
+      aviso('#login-mensagem', 'Esta conta não tem acesso às propostas.', 'erro');
+      return;
+    }
     form.reset();
     aviso('#login-mensagem', '');
+    if ($('#painel').hidden) {
+      mostrarPainel(true);
+      carregar();
+    }
   } catch (erro) {
     console.warn(erro);
     form.elements.senha.value = '';
@@ -145,8 +155,10 @@ async function iniciar() {
         await (await firebase()).sairAdmin();
         return;
       }
+      const painelJaVisivel = !$('#painel').hidden;
       mostrarPainel(Boolean(usuario));
-      if (usuario) carregar(); else { propostas = []; $('#linhas').replaceChildren(); }
+      if (usuario && !painelJaVisivel) carregar();
+      else if (!usuario) { propostas = []; $('#linhas').replaceChildren(); }
     });
   } catch (erro) {
     console.warn(erro);
