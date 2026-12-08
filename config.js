@@ -56,10 +56,10 @@ export const CONFIG = {
     validadeProposta: '',
   },
 
-  // Quem pede a proposta informa o usuário da organização e o domínio.
+  // O cliente informa somente o usuário; o domínio é fixo nesta proposta.
   solicitante: {
     exemploUsuario: 'pedro.assis',
-    dominios: ['grupofleury', 'grupopardini'],   // sugestões; o cliente pode digitar outro
+    dominioFixo: 'grupofleury',
   },
 
   // Área de login (admin.html). A senha NÃO fica no site: ela é a da conta criada no
@@ -79,17 +79,17 @@ export const CONFIG = {
   // "imagem" é o nome das prévias em assets/modelos/<imagem>-frente.webp e -verso.webp.
   modelos: [
     { imagem: 'hermes-pardini', nome: 'Hermes Pardini', status: 'incluido',
-      versoes: ['Normal', 'Aprendiz', 'Terceiro', 'Visitante'] },
+      variantes: [
+        { nome: 'Normal', imagem: 'hermes-pardini' },
+        { nome: 'Aprendiz', imagem: 'hermes-pardini-aprendiz', formato: 'png' },
+        { nome: 'Terceiro', imagem: 'hermes-pardini-terceiro', formato: 'png' },
+        { nome: 'Visitante', imagem: 'hermes-pardini-visitante', formato: 'png' },
+      ] },
 
-    // Pedido inicial do cliente
-    { imagem: 'layout-grupo-fleury-corporativo', nome: 'Grupo Fleury · Corporativo', status: 'elegivel', destaque: 'Pedido inicial',
-      nota: 'Verso com QR e número do cartão de acesso.' },
-    { imagem: 'layout-fleury', nome: 'Fleury', status: 'elegivel', destaque: 'Pedido inicial',
-      nota: 'Verso com QR e número do cartão de acesso.' },
-    { imagem: 'layout-terceiro-grupo-fleury', nome: 'Terceiro · Grupo Fleury', status: 'elegivel', destaque: 'Pedido inicial',
-      nota: 'Verso com QR e número do cartão de acesso.' },
-    { imagem: 'layout-a-plus', nome: 'A+ Medicina Diagnóstica', status: 'elegivel', destaque: 'Pedido inicial',
-      nota: 'Verso com QR e número do cartão de acesso.' },
+    { imagem: 'layout-grupo-fleury-corporativo', nome: 'Grupo Fleury · Corporativo', status: 'elegivel' },
+    { imagem: 'layout-fleury', nome: 'Fleury', status: 'elegivel' },
+    { imagem: 'layout-terceiro-grupo-fleury', nome: 'Terceiro · Grupo Fleury', status: 'elegivel' },
+    { imagem: 'layout-a-plus', nome: 'A+ Medicina Diagnóstica', status: 'elegivel' },
 
     // Artes adaptadas à grade dos modelos Fleury
     { imagem: 'layout-cpc', nome: 'CPC', status: 'elegivel' },

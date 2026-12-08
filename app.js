@@ -2,13 +2,12 @@ import { CONFIG } from './config.js';
 import { moeda, siteCurto, condicoes } from './comum.js';
 
 // Troque quando substituir imagens ou vídeos em assets/, para o navegador buscar a versão nova.
-const VERSAO_ARQUIVOS = '20261208b';
+const VERSAO_ARQUIVOS = '20261208c';
 const emCentavos = (reais) => Math.round(Number(reais) * 100);
 const LOCAL = ['localhost', '127.0.0.1', '[::1]', ''].includes(location.hostname);
 // Chave nova para ignorar escolhas automáticas da versão anterior.
 const CHAVE_SELECAO = 'proposta-credencial-studio:selecao-v2';
 const RE_USUARIO = /^[a-z0-9][a-z0-9._-]{1,59}$/;
-const RE_DOMINIO = /^[a-z0-9][a-z0-9.-]{1,59}$/;
 
 // Catálogo sem repetições: um id aparece uma vez, mesmo que o config o repita.
 const vistos = new Set();
@@ -52,7 +51,8 @@ function svg(conteudo) {
 const $ = (sel) => document.querySelector(sel);
 const semAcento = (t) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 const arquivo = (caminho) => `${caminho}?v=${VERSAO_ARQUIVOS}`;
-const imagemUrl = (m, face) => arquivo(`assets/modelos/${m.imagem}-${face}.webp`);
+const imagemUrl = (m, face, variante) =>
+  arquivo(`assets/modelos/${variante?.imagem || m.imagem}-${face}.${variante?.formato || 'webp'}`);
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
 // ---------------------------------------------------------------- textos vindos do config
@@ -80,11 +80,7 @@ function preencherTextos() {
   $('.empresa__adm-titulo').hidden = adm.length === 0;
 
   // Formulário
-  const { exemploUsuario, dominios } = CONFIG.solicitante;
-  $('#dominios').replaceChildren(...dominios.map((d) => el('option', { value: d })));
-  const form = $('#formulario');
-  form.elements.usuario.placeholder = exemploUsuario;
-  form.elements.dominio.placeholder = dominios[0] || 'empresa';
+  $('#formulario').elements.usuario.placeholder = CONFIG.solicitante.exemploUsuario;
 }
 
 // ---------------------------------------------------------------- o aplicativo: vídeos e recursos
@@ -98,12 +94,21 @@ function selo(m) {
 function cartao(m) {
   const artigo = el('article', { class: 'modelo', 'data-id': m.id, 'data-status': m.status });
   let face = 'frente';
+  let variante = m.variantes?.[0];
+  const urlPrevia = () => imagemUrl(m, face, variante);
+  const textoAlternativo = () => `${face === 'frente' ? 'Frente' : 'Verso'} do crachá ${m.nome}${variante ? ` — ${variante.nome}` : ''}`;
   const previa = el('div', { class: 'modelo__previa' });
-  const foto = el('img', { src: imagemUrl(m, face), alt: `Frente do crachá ${m.nome}`, loading: 'lazy', decoding: 'async', width: 380, height: 602 });
+  const foto = el('img', { src: urlPrevia(), alt: textoAlternativo(), loading: 'lazy', decoding: 'async', width: 380, height: 602 });
+  const atualizarPrevia = () => {
+    delete foto.dataset.tentativa;
+    previa.classList.remove('is-sem-imagem');
+    foto.src = urlPrevia();
+    foto.alt = textoAlternativo();
+  };
   foto.addEventListener('load', () => { previa.classList.remove('is-sem-imagem'); delete foto.dataset.tentativa; });
   foto.addEventListener('error', () => {
     // Uma nova tentativa sem cache; se falhar de novo, mostra "Prévia indisponível" em vez da imagem quebrada.
-    if (!foto.dataset.tentativa) { foto.dataset.tentativa = '1'; foto.src = `${imagemUrl(m, face)}&r=${Date.now()}`; }
+    if (!foto.dataset.tentativa) { foto.dataset.tentativa = '1'; foto.src = `${urlPrevia()}&r=${Date.now()}`; }
     else previa.classList.add('is-sem-imagem');
   });
 
@@ -112,9 +117,7 @@ function cartao(m) {
     const botao = el('button', { type: 'button', 'aria-pressed': String(qual === 'frente') }, rotulo);
     botao.addEventListener('click', () => {
       face = qual;
-      delete foto.dataset.tentativa;
-      foto.src = imagemUrl(m, qual);
-      foto.alt = `${rotulo} do crachá ${m.nome}`;
+      atualizarPrevia();
       faces.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === botao)));
     });
     return botao;
@@ -122,12 +125,23 @@ function cartao(m) {
   faces.append(botaoFace('frente', 'Frente'), botaoFace('verso', 'Verso'));
   previa.append(foto, faces);
 
+  const versoes = m.variantes ? el('div', { class: 'modelo__versoes' },
+    el('span', { class: 'modelo__versoes-titulo' }, 'Versão'),
+    el('div', { class: 'modelo__versoes-opcoes', role: 'group', 'aria-label': `Versão do crachá ${m.nome}` },
+      ...m.variantes.map((opcao) => {
+        const botao = el('button', { type: 'button', 'aria-pressed': String(opcao === variante) }, opcao.nome);
+        botao.addEventListener('click', () => {
+          variante = opcao;
+          atualizarPrevia();
+          botao.parentElement.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === botao)));
+        });
+        return botao;
+      }))) : null;
+
   const info = el('div', { class: 'modelo__info' },
     el('h3', {}, m.nome),
-    el('div', { class: 'selos' }, selo(m), m.destaque ? el('span', { class: 'selo selo--destaque' }, m.destaque) : null),
-    m.nota ? el('p', { class: 'modelo__nota' }, m.nota) : null,
-    m.versoes ? el('div', { class: 'modelo__versoes', 'aria-label': 'Versões já disponibilizadas' },
-      ...m.versoes.map((versao) => el('span', {}, versao))) : null);
+    el('div', { class: 'selos' }, selo(m)),
+    versoes);
   artigo.append(previa, info);
 
   if (m.status === 'incluido') {
@@ -226,29 +240,14 @@ function carregarSelecao() {
 // ---------------------------------------------------------------- envio da proposta
 function lerSolicitante() {
   const form = $('#formulario');
-  let usuario = semAcento(form.elements.usuario.value.trim());
-  let dominio = semAcento(form.elements.dominio.value.trim()).replace(/^@/, '');
-  if (usuario.includes('@')) {            // digitou o e-mail inteiro no campo de usuário
-    const [local, resto = ''] = usuario.split('@');
-    usuario = local;
-    if (!dominio && resto) dominio = resto.split('.')[0];
-  }
+  const usuario = semAcento(form.elements.usuario.value.trim());
   form.elements.usuario.value = usuario;
-  form.elements.dominio.value = dominio;
   const okUsuario = RE_USUARIO.test(usuario);
-  const okDominio = RE_DOMINIO.test(dominio);
   form.elements.usuario.setAttribute('aria-invalid', String(!okUsuario));
-  form.elements.dominio.setAttribute('aria-invalid', String(!okDominio));
-  if (okUsuario && okDominio) return { usuario, dominio };
+  if (okUsuario) return { usuario, dominio: CONFIG.solicitante.dominioFixo };
 
-  const { exemploUsuario, dominios } = CONFIG.solicitante;
-  const exDominio = dominios[0] || 'empresa';
-  mensagem(
-    !okUsuario && !okDominio ? `Informe seu usuário (ex.: ${exemploUsuario}) e o domínio (ex.: ${exDominio}).`
-      : !okUsuario ? `Informe seu usuário da organização (ex.: ${exemploUsuario}).`
-        : `Informe o domínio da organização (ex.: ${exDominio}).`,
-    'erro');
-  (okUsuario ? form.elements.dominio : form.elements.usuario).focus();
+  mensagem(`Informe somente seu usuário da organização (ex.: ${CONFIG.solicitante.exemploUsuario}), sem @ ou domínio.`, 'erro');
+  form.elements.usuario.focus();
   return null;
 }
 

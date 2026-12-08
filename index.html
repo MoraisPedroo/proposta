@@ -34,12 +34,22 @@
     <div class="hero__texto">
       <p class="sobretitulo">Proposta comercial · <span data-texto="empresa"></span></p>
       <h1 id="hero-titulo">Escolha os modelos para sua proposta</h1>
-      <p class="lead">O modelo Hermes Pardini já foi disponibilizado gratuitamente nas versões Normal, Aprendiz, Terceiro e Visitante. Selecione abaixo os modelos adicionais que deseja incluir.</p>
+      <p class="lead">Selecione abaixo os modelos adicionais que deseja incluir.</p>
       <div class="acoes">
         <a class="botao botao--primario" href="#modelos">Escolher modelos</a>
         <a class="botao" href="aplicativo.html">Ver o Credencial Studio</a>
       </div>
     </div>
+    <a class="hero__demo" href="aplicativo.html" aria-label="Ver a demonstração do Credencial Studio">
+      <span class="hero__demo-imagem">
+        <img src="assets/videos/cadastro.webp" alt="Tela do Credencial Studio com cadastro e prévia de crachá" width="1120" height="680">
+        <span class="hero__demo-play" aria-hidden="true">▶</span>
+      </span>
+      <span class="hero__demo-rodape">
+        <span><strong>Veja o aplicativo em ação</strong><small>Cadastro, prévia e impressão</small></span>
+        <span class="hero__demo-seta" aria-hidden="true">↗</span>
+      </span>
+    </a>
   </section>
 
   <div class="escolha" id="modelos">
@@ -74,31 +84,36 @@
           <p class="resumo__form-titulo">Seu usuário <span>(o mesmo do Teams)</span></p>
           <div class="campos">
             <label>Usuário<input name="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="60"></label>
-            <label>Domínio<input name="dominio" list="dominios" autocapitalize="none" spellcheck="false" required maxlength="60"></label>
-            <datalist id="dominios"></datalist>
           </div>
           <button type="submit" class="botao botao--primario resumo__enviar">Enviar proposta</button>
           <p class="mensagem" id="mensagem" role="status" aria-live="polite"></p>
-          <p class="privacidade">Registramos o usuário, o domínio, os modelos escolhidos e os valores da proposta. Não é contrato, cobrança nem aceite.</p>
         </form>
       </div>
     </aside>
   </div>
 
-  <section class="secao tres-colunas" id="suporte">
-    <div>
-      <h2>Correção de defeito</h2>
-      <p>É quando uma função descrita nesta proposta não funciona como apresentado na versão <span data-texto="versaoApp"></span>. O ajuste é tratado como correção do que já foi entregue.</p>
+  <section class="secao orientacoes" id="suporte" aria-labelledby="orientacoes-titulo">
+    <div class="orientacoes__cabecalho">
+      <p class="rotulo-mono">Depois do envio</p>
+      <h2 id="orientacoes-titulo">Como tratamos cada pedido</h2>
     </div>
-    <div>
-      <h2>Solicitação nova ou evolução</h2>
-      <p>Novas artes, mudanças de layout ou de campos, novos recursos e integrações. Não fazem parte desta etapa: depois do fechamento, terão valores definidos em nova proposta, assim como horas técnicas.</p>
+    <div class="orientacoes__grade">
+      <article class="orientacao orientacao--correcao">
+        <span class="orientacao__numero" aria-hidden="true">01</span>
+        <h3>Correção de defeito</h3>
+        <p>Se uma função descrita aqui falhar na versão <span data-texto="versaoApp"></span>, ajustamos o que já foi entregue.</p>
+      </article>
+      <article class="orientacao orientacao--evolucao">
+        <span class="orientacao__numero" aria-hidden="true">02</span>
+        <h3>Nova solicitação</h3>
+        <p>Artes, layouts, campos, recursos e integrações novos são avaliados em outra proposta, com valores e horas técnicas definidos depois.</p>
+      </article>
+      <article class="orientacao orientacao--retorno" id="condicoes">
+        <span class="orientacao__numero" aria-hidden="true">03</span>
+        <h3>Condições</h3>
+        <dl class="condicoes" id="condicoes-lista"></dl>
+      </article>
     </div>
-    <div id="condicoes">
-      <h2>Condições</h2>
-      <dl class="condicoes" id="condicoes-lista"></dl>
-    </div>
-    <p class="tres-colunas__nota">Antes do uso em lote, recomendamos conferir cada modelo com um cartão de teste na impressora de vocês.</p>
   </section>
 
   <section class="empresa" id="empresa" aria-labelledby="empresa-titulo">
@@ -127,7 +142,7 @@
 
 <footer class="rodape">
   <p><strong data-texto="empresa"></strong> · <span id="rodape-legal"></span> · <a data-link="site" target="_blank" rel="noopener"><span data-texto="site"></span></a></p>
-  <p>Proposta para análise e confirmação da <span data-texto="empresa"></span>. Não é contrato, cobrança nem aceite. Telas, vídeos e crachás com pessoas e fotos fictícias.<span id="aviso-analytics"> A página conta acessos com o Google Analytics.</span></p>
+  <p>Proposta para análise e confirmação da <span data-texto="empresa"></span>. Telas, vídeos e crachás com pessoas e fotos fictícias.<span id="aviso-analytics"> A página conta acessos com o Google Analytics.</span></p>
 </footer>
 
 <div class="barra" id="barra" aria-hidden="true">

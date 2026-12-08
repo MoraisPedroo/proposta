@@ -100,7 +100,6 @@ function renderTabela() {
       el('td', {}, data),
       el('td', {}, p.codigo),
       el('td', {}, p.cliente.usuario),
-      el('td', {}, p.cliente.dominio),
       el('td', {}, modelos, p.valores.sobAnalise ? el('small', { class: 'analise' }, `${p.valores.sobAnalise} sob análise, fora do total`) : null),
       el('td', { class: 'num' }, moeda(p.valores.total)),
       el('td', {}, botao));
@@ -116,8 +115,8 @@ async function baixarPdf(p, botao) {
   botao.disabled = true;
   try {
     const doc = await gerarPdf(p);
-    const dominio = String(p.cliente.dominio).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'cliente';
-    doc.save(`Proposta-Credencial-Studio-${dominio}-${p.codigo}.pdf`);
+    const usuario = String(p.cliente.usuario).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'cliente';
+    doc.save(`Proposta-Credencial-Studio-${usuario}-${p.codigo}.pdf`);
   } catch (erro) {
     console.error(erro);
     aviso('#painel-mensagem', 'Não foi possível gerar o PDF desta proposta.', 'erro');

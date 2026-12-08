@@ -6,8 +6,8 @@ Site estático, sem build, com a proposta comercial da DP Systems para o Credenc
 |---|---|
 | Primeira tela | Convite direto para escolher os modelos. Os valores aparecem somente no resumo ao lado do catálogo. |
 | O aplicativo (`/aplicativo`) | Página separada com vídeos curtos do Credencial Studio 1.7.51 e resumo dos recursos. |
-| Modelos | Hermes Pardini foi disponibilizado gratuitamente nas versões Normal, Aprendiz, Terceiro e Visitante. Todos os adicionais custam R$ 100,00 e começam desmarcados. |
-| Envio | O cliente informa o **usuário da organização** (ex.: `pedro.assis`) e o **domínio** (ex.: `grupofleury`) e clica em **Enviar proposta**. A proposta fica registrada no Firestore. |
+| Modelos | Hermes Pardini tem prévias de frente e verso nas versões Normal, Aprendiz, Terceiro e Visitante. Todos os adicionais custam R$ 100,00 e começam desmarcados. |
+| Envio | O cliente informa somente o **usuário da organização** (ex.: `pedro.assis`) e clica em **Enviar proposta**. O domínio `grupofleury` é fixo e segue no registro do Firestore. |
 | Empresa | Dados da DP Systems: razão social, nome fantasia, CNPJ, localização e administração. |
 | Área DP Systems (`/admin`) | Login e lista das propostas recebidas, com o PDF de cada uma. |
 
@@ -41,18 +41,18 @@ Cada proposta vira um documento na coleção `propostas`:
 | Campo | Conteúdo |
 |---|---|
 | `codigo` | Código mostrado ao cliente depois do envio. |
-| `cliente.usuario`, `cliente.dominio` | Quem enviou a proposta. |
+| `cliente.usuario`, `cliente.dominio` | Usuário informado e domínio fixo `grupofleury`. |
 | `itens` | Id, nome, `situacao` e `precoUnitario` de cada modelo selecionado. |
 | `valores` | Aplicativo, artes, total e quantidades. |
 | `versaoApp`, `origem`, `criadaEm` | Versão do app, endereço do site e data. |
 
-Enviar de novo a mesma proposta, com o mesmo usuário, o mesmo domínio e a mesma seleção, não grava outro documento. As propostas aparecem na área de login e em **Firestore Database → Dados**.
+Repetir o envio sem recarregar a página não grava outro documento. Depois de recarregar, um novo envio pode gerar outro registro. As propostas aparecem na área de login e em **Firestore Database → Dados**.
 
 ## Modelos e valores
 
 - O aplicativo tem cobrança única de R$ 1.500,00.
-- O modelo Hermes Pardini já foi disponibilizado gratuitamente nas versões Normal, Aprendiz, Terceiro e Visitante; não entra na seleção nem no total de artes.
-- Todos os outros modelos do catálogo custam R$ 100,00 cada. Nenhum começa selecionado, incluindo os quatro modelos do pedido inicial.
+- O modelo Hermes Pardini pode ser visualizado nas versões Normal, Aprendiz, Terceiro e Visitante; não entra na seleção nem no total de artes.
+- Todos os outros modelos do catálogo custam R$ 100,00 cada. Nenhum começa selecionado, incluindo os quatro modelos Fleury.
 - O total fica no resumo ao lado dos modelos selecionados. Após a seleção, ela permanece no navegador para que o cliente possa continuar depois.
 
 Preços e lista de modelos ficam em `config.js`.
@@ -86,7 +86,7 @@ O `robots.txt` bloqueia buscadores.
 | `aplicativo.html`, `app-page.js`, `tour.js` | Página separada de demonstração e seus vídeos. |
 | `admin.html`, `admin.js` | Área DP Systems: login e lista de propostas. |
 | `comum.js`, `pdf.js`, `firebase.js` | Funções comuns, PDF (jsPDF 2.5.1, só na área de login) e Firebase (SDK 10.12.2). |
-| `assets/modelos/` | Prévias de 380 × 602 px geradas pelo Credencial Studio 1.7.51 (`Core.Render`). |
+| `assets/modelos/` | Prévias dos modelos geradas pelo Credencial Studio 1.7.51; as três versões adicionais do Hermes Pardini usam as faces renderizadas pelo aplicativo. |
 | `assets/videos/` | Vídeos de 1120 × 680 e capas, gravados no aplicativo 1.7.51 com a base de demonstração. |
 | `ferramentas/gravar-demo.ps1` | Script que gravou os vídeos. Ele abre o app com uma pasta de dados isolada e nunca envia nada à impressora. |
 | `docs/` | Capturas do site. |

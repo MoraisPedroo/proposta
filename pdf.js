@@ -65,8 +65,7 @@ export async function gerarPdf(p) {
 
   // Solicitante
   fonte(8, 'bold'); cor(COR.tinta3); doc.text('SOLICITANTE', M, y); y += 5;
-  fonte(12, 'bold'); cor(COR.tinta); bloco(p.cliente.usuario, M, LARGURA, 0.4);
-  fonte(10); cor(COR.tinta2); bloco(`Domínio: ${p.cliente.dominio}`, M, LARGURA, 4);
+  fonte(12, 'bold'); cor(COR.tinta); bloco(p.cliente.usuario, M, LARGURA, 4);
 
   // Apresentação
   fonte(10); cor(COR.tinta2);
@@ -160,7 +159,7 @@ export async function gerarPdf(p) {
     fonte(8); cor(COR.tinta3);
     doc.text(legal, M, 285);
     doc.text(`Página ${i} de ${total}`, 210 - M, 285, { align: 'right' });
-    doc.text(`Proposta para análise e confirmação da ${empresa}. Não é contrato, cobrança nem aceite.`, M, 289.5);
+    doc.text(`Proposta para análise e confirmação da ${empresa}.`, M, 289.5);
   }
   return doc;
 }
